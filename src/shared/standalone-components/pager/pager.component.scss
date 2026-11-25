@@ -1,0 +1,9 @@
+:host { display: block; }
+.ona-tfoot { flex-wrap: wrap; }
+.count { margin-right: auto; }
+.pages { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.pages .num { min-width: 32px; padding: 0 8px; }
+.gap { padding: 0 4px; color: var(--muted); }
+.size { display: inline-flex; align-items: center; gap: 8px; }
+.size .ona-select { height: 32px; font-size: 13px; padding: 0 8px; }
+.cap { margin: 0; padding: 0 14px 12px; color: var(--muted); font-size: 12px; }

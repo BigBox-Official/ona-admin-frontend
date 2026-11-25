@@ -1,0 +1,32 @@
+@if (sessions().length) {
+  <div class="ona-tablewrap">
+    <table class="ona-table">
+      <thead><tr><th>Device</th><th>Platform</th><th>Last seen</th><th>Signed in</th><th>Expires</th><th><span class="sr">Actions</span></th></tr></thead>
+      <tbody>
+        @for (s of sessions(); track s.id) {
+          <tr>
+            <td>
+              <span class="device">
+                <iconify [name]="s.platform === 'web' ? 'lucide:laptop' : 'lucide:smartphone'" />
+                <b>{{ s.deviceName || 'Unnamed device' }}</b>
+                @if (method(s.method); as m) { <span class="ona-pill">{{ m }}</span> }
+              </span>
+            </td>
+            <td>{{ platform(s.platform) }}</td>
+            <td>{{ ago(s.lastSeenAt) }}</td>
+            <td>{{ date(s.createdAt) }}</td>
+            <td>{{ date(s.expiresAt) }}</td>
+            <td class="right">
+              @if (canChange()) {
+                <button class="ona-btn ghost sm" type="button" (click)="revoke.emit(s)">Sign out</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="muted note">Signing out ends the session; they can sign straight back in. For a lost phone, sign out that device. To keep someone out, suspend the account.</p>
+} @else {
+  <div class="ona-card muted">No signed-in devices.</div>
+}

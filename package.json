@@ -13,6 +13,8 @@
     "build:prod": "ng build --configuration=production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "icons": "node scripts/trim-icons.mjs",
+    "domain:sync": "rsync -a --delete ../ona-api/src/ona-domain/ src/ona-domain/",
     "clean:api-sdk": "rm -rf ./src/sdk openapi/merged-openapi-swagger.json",
     "codegen:local": "patch-package --patch-dir openapi/pkg-patch && npm run clean:api-sdk && npx openapi-merge-cli -c openapi/openapi-merge-local.json && ng-openapi-gen -c openapi/ng-openapi-gen.json",
     "codegen:staging": "patch-package --patch-dir openapi/pkg-patch && npm run clean:api-sdk && npx openapi-merge-cli -c openapi/openapi-merge-staging.json && ng-openapi-gen -c openapi/ng-openapi-gen.json",

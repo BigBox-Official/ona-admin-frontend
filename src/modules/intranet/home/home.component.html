@@ -78,6 +78,70 @@
       <a class="ona-card stat" routerLink="/keepsakes"><span class="v num">{{ s.keepsakes.last30Days | number }}</span><span class="l">Keepsakes made</span><span class="d">In 30 days · {{ s.keepsakes.failedLast30Days | number }} failed</span></a>
     </div>
   </section>
+  <section class="sect" aria-labelledby="rev-h">
+    <div class="act-head">
+      <p class="cap" id="rev-h">Revenue</p>
+      <div class="rev-tools">
+        <div class="ona-seg" role="group" aria-label="Period">
+          <button type="button" [attr.aria-pressed]="range() === 'month'" (click)="setRange('month')">Last 30 days</button>
+          <button type="button" [attr.aria-pressed]="range() === 'all'" (click)="setRange('all')">All time</button>
+        </div>
+        <a routerLink="/payments" [queryParams]="{ tab: 'transactions' }">Transactions</a>
+      </div>
+    </div>
+
+    @if (revenueError()) {
+      <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ revenueError() }} <button class="ona-link" type="button" (click)="loadRevenue()">Try again</button></span></div>
+    } @else if (currency(); as c) {
+      @if (revenue().length > 1) {
+        <div class="ona-seg curr" role="group" aria-label="Currency">
+          @for (r of revenue(); track r.currency) {
+            <button type="button" [attr.aria-pressed]="r.currency === c.currency" (click)="pickedCurrency.set(r.currency)">{{ r.currency }}</button>
+          }
+        </div>
+      }
+      <div class="stats" [attr.aria-busy]="revenueLoading()">
+        <div class="ona-card stat"><span class="v num">{{ money(c.netAmount, c.currency) }}</span><span class="l">Net revenue</span><span class="d">After refunds · {{ c.currency }} only</span></div>
+        <div class="ona-card stat"><span class="v num">{{ money(c.grossAmount, c.currency) }}</span><span class="l">Taken from buyers</span><span class="d">{{ c.paidCount | number }} payments, before refunds</span></div>
+        <div class="ona-card stat"><span class="v num">{{ money(c.refundedAmount, c.currency) }}</span><span class="l">Given back</span><span class="d">Confirmed by the providers</span></div>
+        <div class="ona-card stat"><span class="v num">{{ c.pendingCount | number }}</span><span class="l">Unpaid checkouts</span><span class="d">Started, not paid: not revenue</span></div>
+      </div>
+
+      <div class="two rev-detail">
+        <div class="ona-card">
+          <p class="cap">Net revenue {{ range() === 'all' ? 'by month' : 'by day' }}</p>
+          @if (bars().length) {
+            <div class="chart" role="img" [attr.aria-label]="'Net revenue in ' + c.currency + ' ' + (range() === 'all' ? 'by month' : 'by day') + ', ' + bars().length + ' periods; the numbers are in the table below'">
+              @for (b of bars(); track b.period) { <i [style.height.%]="b.height" [title]="b.period + ': ' + money(b.netAmount, c.currency)"></i> }
+            </div>
+            <div class="axis"><span>{{ bars()[0].period }}</span><span>{{ bars()[bars().length - 1].period }}</span></div>
+            <table class="sr"><caption>Net revenue in {{ c.currency }}</caption><thead><tr><th>Period</th><th>Net</th><th>Payments</th></tr></thead>
+              <tbody>@for (b of bars(); track b.period) { <tr><td>{{ b.period }}</td><td>{{ money(b.netAmount, c.currency) }}</td><td>{{ b.paidCount }}</td></tr> }</tbody></table>
+          } @else { <p class="muted">No payments in this period.</p> }
+        </div>
+        <div class="ona-card">
+          <p class="cap">By provider</p>
+          @for (p of c.providers; track p.provider) {
+            <div class="prov"><span><b>{{ providerLabel(p.provider) }}</b><br><span class="muted">{{ p.paidCount | number }} payments</span></span><span class="num">{{ money(p.netAmount, c.currency) }}</span></div>
+          } @empty { <p class="muted">Nothing yet.</p> }
+        </div>
+      </div>
+      <p class="muted small-note">Each currency stands alone: amounts are never converted or added together. A fee a buyer paid on top isn’t revenue. Days and months are by when the checkout began, in UTC.</p>
+    } @else if (revenueLoading()) {
+      <p class="muted" role="status">Loading revenue…</p>
+    } @else {
+      <div class="ona-card muted">No payments yet.</div>
+    }
+  </section>
+
+  <section class="sect" aria-labelledby="act-h">
+    <div class="act-head">
+      <p class="cap" id="act-h">Latest admin activity</p>
+      <a [routerLink]="['/audit-log']" [queryParams]="{ action: 'admin' }">Audit log</a>
+    </div>
+    @if (activity().length) { <ona-audit-table [rows]="activity()" /> }
+    @else { <div class="ona-card muted">Nothing yet.</div> }
+  </section>
 } @else if (!error()) {
   <p class="muted" role="status">Loading the platform numbers…</p>
 }

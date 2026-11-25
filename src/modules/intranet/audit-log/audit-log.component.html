@@ -1,2 +1,37 @@
-<ona-page-head title="Audit log" sub="Everything admins looked at or changed, and what the app logs." />
-<p class="empty">Built in milestone 6.</p>
+<ona-page-head title="Audit log" sub="Exports, merges, purges, keepsakes, and everything admins do or look at. Newest first." />
+
+<div class="ona-filters filters">
+  <div class="ona-field">
+    <label class="cap" for="audit-action">Action</label>
+    <select class="ona-select" id="audit-action" (change)="setFilter({ action: actionSelect.value || null })" #actionSelect>
+      <option value="">All actions</option>
+      @for (a of actions; track a.key) { <option [value]="a.key" [selected]="actionFilter() === a.key">{{ a.label }}</option> }
+    </select>
+  </div>
+  @if (actionFilter() === 'admin') {
+    <div class="ona-field">
+      <label class="cap" for="audit-operation">Operation</label>
+      <select class="ona-select" id="audit-operation" (change)="setFilter({ operation: operationSelect.value || null })" #operationSelect>
+        <option value="">Every admin operation</option>
+        @for (o of operations; track o.key) { <option [value]="o.key" [selected]="operationFilter() === o.key">{{ o.label }}</option> }
+      </select>
+    </div>
+  }
+  <ona-entity-picker kind="wedding" label="Wedding" placeholder="Any wedding: search by name" [value]="weddingPick()" (picked)="pick('weddingId', $event)" />
+  <ona-entity-picker kind="account" label="Done by" placeholder="Anyone: search by name, email or phone" [value]="actorPick()" (picked)="pick('actorUserId', $event)" />
+  @if (filtered()) { <button class="ona-link clear" type="button" (click)="clear()">Clear filters</button> }
+</div>
+
+@if (error()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ error() }}</span></div>
+} @else if (rows().length || (pagination()?.total ?? 0) > 0) {
+  <ona-audit-table [rows]="rows()" [clickable]="true" (open)="selected.set($event)">
+    <ona-pager [page]="pageNo()" [size]="limit()" [total]="pagination()?.total ?? 0" [shown]="rows().length" [loading]="loading()"
+               (pageChange)="setPage($event)" (sizeChange)="setSize($event)" />
+  </ona-audit-table>
+} @else {
+  <div class="ona-card muted" [attr.role]="loading() ? 'status' : null">{{ loading() ? 'Loading the audit log…' : 'Nothing matches these filters.' }}</div>
+}
+<p class="muted note">Search terms and filter values are never logged; they can hold a guest’s name.</p>
+
+<ona-audit-drawer [entry]="selected()" (closed)="selected.set(null)" />

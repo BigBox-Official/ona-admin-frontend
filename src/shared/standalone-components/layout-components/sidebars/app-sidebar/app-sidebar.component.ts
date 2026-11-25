@@ -35,6 +35,7 @@ export class AppSidebarComponent {
     { label: 'Weddings', path: '/weddings', icon: 'lucide:heart', exact: false },
     { label: 'Music library', path: '/music', icon: 'lucide:music', exact: false },
     { label: 'Keepsakes', path: '/keepsakes', icon: 'lucide:tag', exact: false },
+    { label: 'Payments', path: '/payments', icon: 'lucide:credit-card', exact: false },
     { label: 'Audit log', path: '/audit-log', icon: 'lucide:scroll-text', exact: false },
   ];
 

@@ -1,0 +1,20 @@
+<ona-confirm-dialog [(visible)]="visible" [title]="'Who takes ' + row().currency + '?'" [sub]="'Now ' + now()"
+                    operation="payment_currency.set" confirmLabel="Save choice" [canConfirm]="canSave()"
+                    [effects]="effects()" [busy]="busy()" [error]="error()" (confirmed)="submit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset class="ona-radios">
+      <legend class="sr">Provider for {{ row().currency }}</legend>
+      @for (p of providers(); track p.provider) {
+        <label class="ona-radio" [class.off]="!can(p)">
+          <input type="radio" [value]="p.provider" formControlName="provider" [attr.disabled]="can(p) ? null : ''">
+          <span>
+            <b>{{ label(p.provider) }}</b>
+            @if (!p.on) { <span class="muted small">Off: its keys aren’t set on the API’s server.</span> }
+            @else if (!can(p)) { <span class="muted small">Can’t charge in {{ row().currency }}.</span> }
+          </span>
+        </label>
+      }
+    </fieldset>
+    <button type="submit" class="sr" tabindex="-1">Save choice</button>
+  </form>
+</ona-confirm-dialog>

@@ -1,0 +1,68 @@
+<nav class="ona-crumbs" aria-label="Breadcrumb">
+  <a routerLink="/weddings">Weddings</a>
+  <iconify name="lucide:chevron-right" />
+  <span>{{ name() || 'Wedding' }}</span>
+</nav>
+
+@if (error()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ error() }}</span></div>
+} @else if (wedding(); as w) {
+  <div class="dhead">
+    <div class="who">
+      <span class="ona-mono big" aria-hidden="true">{{ monogram() }}</span>
+      <div>
+        <h1>{{ name() }}</h1>
+        <div class="tags">
+          <span class="ona-badge" [class]="status().tone">{{ status().label }}</span>
+          @if (w.state === 'past') { <span class="ona-badge grey plain">Past · read-only for the couple</span> }
+          @else { <span class="ona-badge grey plain">Upcoming</span> }
+          @if (linkBase(); as base) { <a class="link" [href]="base + '/' + w.slug" target="_blank" rel="noopener">ona.app/{{ w.slug }}</a> }
+          @else { <span class="link">ona.app/{{ w.slug }}</span> }
+          <button class="idcopy" type="button" [attr.aria-label]="'Copy wedding id ' + w.id" (click)="copyId()">{{ w.id }}</button>
+        </div>
+      </div>
+    </div>
+    <div class="acts">
+      @if (suspended()) { <button class="ona-btn ghost" type="button" (click)="begin()">Lift suspension</button> }
+      @else { <button class="ona-btn ghost" type="button" (click)="begin()"><iconify name="lucide:circle-pause" />Suspend wedding</button> }
+    </div>
+  </div>
+
+  <div class="ona-tabs" role="tablist" aria-label="Wedding sections">
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'overview'" (click)="tab.set('overview')">Overview</button>
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'people'" (click)="tab.set('people')">Hosts &amp; helpers <span class="ona-pill num">{{ w.members.length }}</span></button>
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'guests'" (click)="tab.set('guests')"><iconify class="lock" name="lucide:lock" />Guest list <span class="ona-pill num">{{ w.counts.parties }}</span></button>
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'keepsakes'" (click)="tab.set('keepsakes')">Keepsakes <span class="ona-pill num">{{ w.keepsakes.length }}</span></button>
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'history'" (click)="tab.set('history')">History</button>
+  </div>
+
+  @switch (tab()) {
+    @case ('overview') { <ona-wedding-overview [wedding]="w" /> }
+    @case ('people') { <ona-wedding-people [members]="w.members" /> }
+    @case ('guests') {
+      <ona-wedding-guests [weddingId]="w.id" [weddingName]="name()" [invitations]="w.invitations"
+                          [deleted]="guestsDeleted()" [deletedOn]="guestsDeletedOn()" />
+    }
+    @case ('keepsakes') { <ona-wedding-keepsakes [wedding]="w" [weddingName]="name()" (changed)="reload()" /> }
+    @case ('history') { <ona-audit-history [weddingId]="w.id" /> }
+  }
+
+  <ona-confirm-dialog [(visible)]="dialogOpen" [title]="suspended() ? 'Lift the suspension on ' + name() + '?' : 'Suspend ' + name() + '?'"
+                      [sub]="suspended() ? '' : 'For abuse, phishing or spam.'" [effects]="effects()"
+                      [operation]="suspended() ? 'wedding.unsuspended' : 'wedding.suspended'"
+                      [confirmLabel]="suspended() ? 'Lift suspension' : 'Suspend wedding'" [danger]="!suspended()"
+                      [busy]="busy()" [error]="actionError()" [canConfirm]="canConfirm()" (confirmed)="confirm()">
+    @if (suspended()) {
+      <div class="ona-reason"><b>Suspended for</b><span>{{ w.suspendedReason }}</span></div>
+    } @else {
+      <div class="ona-field">
+        <label for="wedding-suspend-reason">Reason <span class="muted soft">(admins only)</span></label>
+        <textarea class="ona-input" id="wedding-suspend-reason" maxlength="500" [formControl]="reason"
+                  placeholder="What happened, and a support ticket number if there is one"></textarea>
+        <span class="hint">At least 10 characters. Shown to other admins on this wedding and in the audit log.</span>
+      </div>
+    }
+  </ona-confirm-dialog>
+} @else if (loading()) {
+  <p class="muted" role="status">Loading the wedding…</p>
+}

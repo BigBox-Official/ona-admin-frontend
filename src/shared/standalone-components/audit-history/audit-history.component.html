@@ -1,0 +1,15 @@
+@if (error()) {
+  <div class="ona-note" role="alert">
+    <iconify name="lucide:triangle-alert" />
+    <span>{{ error() }} <button class="ona-link" type="button" (click)="load()">Try again</button></span>
+  </div>
+} @else if (loading() && !pagination()) {
+  <p class="muted" role="status">Loading history…</p>
+} @else if (rows().length || (pagination()?.total ?? 0) > 0) {
+  <ona-audit-table [rows]="rows()">
+    <ona-pager [page]="page()" [size]="size()" [total]="pagination()?.total ?? 0" [shown]="rows().length" [loading]="loading()"
+               (pageChange)="goTo($event)" (sizeChange)="resize($event)" />
+  </ona-audit-table>
+} @else {
+  <div class="ona-card muted">{{ weddingId() ? 'Nothing logged for this wedding yet.' : 'No admin actions on this account yet.' }}</div>
+}

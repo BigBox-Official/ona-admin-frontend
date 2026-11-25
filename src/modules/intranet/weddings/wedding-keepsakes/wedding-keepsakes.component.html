@@ -1,0 +1,88 @@
+@let w = wedding();
+
+@if (error()) {
+  <div class="ona-note" role="alert">
+    <iconify name="lucide:triangle-alert" />
+    <span>{{ error() }} <button class="ona-link" type="button" (click)="load()">Try again</button></span>
+  </div>
+} @else if (loading()) {
+  <p class="muted" role="status">Loading keepsakes…</p>
+} @else {
+  <section class="ona-card designs" aria-labelledby="designs-h">
+    <p class="cap" id="designs-h">Designs</p>
+    <span class="muted small">
+      Priced in {{ currency() }}{{ usdFallback() ? ' (no ' + w.currency + ' prices, so USD)' : '' }}. Couples pay with a card provider in the app (see Payments). Unlock by hand only for support cases.
+    </span>
+    <div class="kdes">
+      @for (c of cards(); track c.design) {
+        <div class="kd">
+          <div>
+            <b>{{ c.label }}</b> <span class="ona-badge" [class]="c.state.tone">{{ c.state.label }}</span><br>
+            <span class="muted small">{{ c.line }}</span>
+          </div>
+          @if (c.action === 'grant') { <button class="ona-btn ghost sm" type="button" (click)="begin(c)">Unlock</button> }
+          @else if (c.action === 'lock') { <button class="ona-btn ghost sm" type="button" (click)="begin(c)">Lock again</button> }
+          @else if (c.action === 'refund-payment') { <button class="ona-btn ghost sm" type="button" [attr.aria-label]="'Refund payment, ' + c.label" (click)="begin(c)">Refund payment</button> }
+        </div>
+      }
+    </div>
+
+    @if (purchases().length) {
+      <details>
+        <summary class="muted">Purchase history ({{ purchases().length }})</summary>
+        <div class="ona-tablewrap history">
+          <table class="ona-table">
+            <thead><tr><th>When</th><th>Design</th><th>How</th><th class="right">Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              @for (p of purchases(); track p.id) {
+                <tr>
+                  <td>{{ dateTime(p.createdAt) }}</td>
+                  <td>{{ designLabel(p.design) }}</td>
+                  <td>{{ how(p) }}</td>
+                  <td class="right num">{{ p.provider === 'admin' ? '—' : money(p.amount, p.currency) }}</td>
+                  <td>
+                    @let s = purchaseState(p);
+                    <span class="ona-badge" [class]="s.tone">{{ s.label }}</span>
+                    @if (s.note) { <span class="muted small note-inline">{{ s.note }}</span> }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    }
+  </section>
+
+  @if (w.keepsakes.length) {
+    <div class="ona-tablewrap">
+      <table class="ona-table">
+        <thead><tr><th>Requested</th><th>By</th><th>Status</th><th class="right">Pages</th><th class="right">Size</th><th>File</th></tr></thead>
+        <tbody>
+          @for (k of w.keepsakes; track k.id) {
+            <tr>
+              <td>{{ dateTime(k.createdAt) }}</td>
+              <td><a class="plain-link" [routerLink]="['/accounts', k.requestedByUserId]">Account</a></td>
+              <td><span class="ona-badge" [class]="status(k.status).tone">{{ status(k.status).label }}</span></td>
+              <td class="right num">{{ k.pages ?? '—' }}</td>
+              <td class="right num">{{ k.bytes ? (k.bytes / 1000000).toFixed(1) + ' MB' : '—' }}</td>
+              <td class="muted">{{ fileNote(k) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="muted note">Files are never downloadable here: they hold guests’ names and notes, and expire after a day.</p>
+  } @else {
+    <div class="ona-card muted">No keepsakes made for this wedding.</div>
+  }
+}
+
+<ona-confirm-dialog [(visible)]="dialogOpen" [title]="title()" [sub]="weddingName()" [effects]="effects()"
+                    [operation]="pending()?.kind === 'lock' ? 'wedding.keepsake_refunded' : 'wedding.keepsake_granted'"
+                    [confirmLabel]="pending()?.kind === 'lock' ? 'Lock again' : 'Unlock'" [danger]="pending()?.kind === 'lock'"
+                    [busy]="busy()" [error]="actionError()" (confirmed)="confirm()" />
+
+@if (refunding(); as purchase) {
+  <ona-refund-dialog [(visible)]="refundOpen" [weddingId]="w.id" [weddingName]="weddingName()" [purchase]="purchase" (requested)="refundRequested($event)" />
+}

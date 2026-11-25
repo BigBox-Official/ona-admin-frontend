@@ -1,0 +1,14 @@
+<ona-page-head title="Payments"
+  [sub]="current() === 'transactions' ? 'Every payment through a provider or a store, newest first. Gifts from admins aren’t payments, so they aren’t here.' : 'Which payment provider takes new checkouts in each currency. Couples never see this choice.'" />
+
+<div class="ona-tabs" role="tablist" aria-label="Payments">
+  <button type="button" role="tab" [attr.aria-selected]="current() === 'providers'" (click)="go('providers')">Providers</button>
+  <button type="button" role="tab" [attr.aria-selected]="current() === 'transactions'" (click)="go('transactions')">Transactions</button>
+</div>
+
+@if (current() === 'transactions') {
+  <ona-transactions [search]="search()" [status]="status()" [provider]="provider()" [currency]="currency()" [refunded]="refunded()"
+                    [from]="from()" [to]="to()" [page]="page()" [size]="size()" />
+} @else {
+  <ona-payment-providers />
+}

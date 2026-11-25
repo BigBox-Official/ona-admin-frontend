@@ -1,8 +1,8 @@
 # Ona Design System
 
 **Status:** Guest invitation v1 is locked. Couple dashboard (section 17) and invitation builder (section 19) decided; prototypes under review.
-**Last updated:** 4 November 2026
-**Reference builds:** `prototypes/ona-guest-invite.html` (guest), `prototypes/ona-host-dashboard.html` (couple dashboard) and `prototypes/ona-app.html` (couple app: builder). Every value in this doc is taken from those files. If the two ever disagree, fix whichever one is wrong, and record the fix in the changelog at the bottom.
+**Last updated:** 25 November 2026
+**Reference builds:** `prototypes/ona-guest-invite.html` (guest), `prototypes/ona-app.html` (couple app, phone) and `prototypes/ona-web.html` (couple web app, desktop; built on the phone prototype's screens). `ona-host-dashboard.html` and `ona-builder.html` are kept as history only. Every value in this doc is taken from those files. If the two ever disagree, fix whichever one is wrong, and record the fix in the changelog at the bottom.
 
 > **How to use this doc.** Follow it for every new screen, and give it to AI tools as context. When you have to decide something it doesn't cover, decide, write it in here, and add a line to the changelog. Order of precedence: Niel's explicit decision, then this doc, then your own judgement.
 
@@ -462,7 +462,7 @@ The sign-off uses the ring divider with an extra tick above and below the centre
 
 ## 17. Couple dashboard
 
-**Status:** IA, status colours and components decided on 1 Nov 2026. **Reference build:** `prototypes/ona-host-dashboard.html`.
+**Status:** IA, status colours and components decided on 1 Nov 2026. **Reference build:** `prototypes/ona-web.html` on desktop (it replaced `ona-host-dashboard.html` on 24 Nov 2026), `prototypes/ona-app.html` on phones.
 
 ### 17.1 Direction
 - **Toned-down Woven·Clay.** Same token structure (section 3), but the dashboard has **Ona's own look**, never the couple's theme. The couple's theme only appears in invitation previews and invitation-card thumbnails.
@@ -644,7 +644,7 @@ See `ona-backlog.md` (Yes I Do project) for everything parked.
 
 ## 19. Invitation builder and the couple app
 
-**Status:** decided on 4 Nov 2026. **Reference build:** `prototypes/ona-app.html` (the couple app, phone first). The desktop and PWA layout comes from `prototypes/ona-builder.html`. The name-font comparison is in `prototypes/ona-name-fonts.html`. How the competitor does it: `ref-our-yes-day.md`.
+**Status:** decided on 4 Nov 2026. **Reference build:** `prototypes/ona-app.html` (the couple app, phone first). The desktop and PWA layout comes from `prototypes/ona-web.html` (§19.22). The name-font comparison is in `prototypes/ona-name-fonts.html`. How the competitor does it: `ref-our-yes-day.md`.
 
 ### 19.1 The model
 - **First-run is a wizard:** one decision per screen.
@@ -926,7 +926,8 @@ One account can belong to many weddings with a different role on each: a couple'
   - "One payment for Tolu & Marco's wedding. Make it again as often as you like until guest details are deleted. Your co-hosts can use it too."
   - **Pay ₦12,000** · **Not now**. After paying: toast "Signature unlocked. Make your PDF any time." and the button becomes **Create the Signature PDF**.
   - **Paying** (Paystack, 21 Nov 2026): Pay opens Paystack's page full screen in the app ("Pay for Signature", **Close**). When Paystack sends them back, the app asks the API how it went ("Checking your payment…"): paid unlocks it; not confirmed yet keeps asking for about 30 seconds, then "Your payment is still being confirmed · Signature unlocks as soon as Paystack confirms it, usually within a minute. You can close this." with **Check again** · **Close**; failed shows "The payment didn't go through. Try again." Closing without paying goes back quietly. A payment confirmed late still unlocks it: the app checks again on opening the screen and coming back to the app.
-  - Where Paystack can't charge the wedding's currency, Pay becomes **Email us**, with "Paying in NGN isn't available yet. Email us and we'll unlock Signature for you."
+  - **Provider per currency** (ona-api, 23 Nov 2026): admins choose which provider takes each currency, Paystack or Flutterwave (Paystack wins until they choose). The checkout and the "still being confirmed" copy name the provider that took the payment.
+  - Where no provider can charge the wedding's currency, Pay becomes **Email us**, with "Paying in NGN isn't available yet. Email us and we'll unlock Signature for you."
 - **Pricing rules:** one payment **per wedding** (not per PDF, not per account). Couples remake it (a name fixed, late notes, the phone size as well as A4), and each render costs Ona almost nothing, so charging per PDF would punish fixing things. **Each design is unlocked on its own** (decided 20 Nov 2026): buying Signature doesn't unlock Heirloom, and there's no upgrade discount. The owner or a co-host can buy, and it's unlocked for all of them. **Prices are data, set by admins** per design and currency (§19.19); a wedding pays in its own currency, or USD if that currency has no prices. The seeded placeholders are ₦12,000 / ₦6,000 and $20 / $10. **How they pay:** Paystack checkout (decided 20 Nov 2026), in the apps and later the web app. App Store / Google Play purchases are the fallback (the API has them; the apps don't yet). The stores' rules on digital goods need checking before release.
 - **Create the PDF:** the button reads "Making your keepsake…" while it runs (server job; the client polls the job), then a sheet shows "Your keepsake is ready", a mini cover, "12 pages · PDF · 3.4 MB", **Save to Files** / **Share**, and "We've also emailed it to …" (as an attachment, when the account has an email).
 - **Your latest keepsake** card, above the previews once one exists: "Made Mon 06:31 · 12 pages", **Save to Files** and **Share** until it expires ("Available to save until Tue 06:31"); after that, "This copy has expired. Copies are kept for 24 hours; the one we emailed still works." with **Make it again**. The main button reads **Make a new PDF**.
@@ -1196,10 +1197,49 @@ Tables use tabular numbers and 13 px text, denser than the couple app.
 
 ---
 
+### 19.22 The couple web app (`ona-frontend`, designed 24 Nov 2026)
+
+The same product as the phone app, for the browser. Angular, own repo `ona-frontend` (called `ona-web` in earlier notes; STACK.md). Prototype: `prototypes/ona-web.html`, built on the phone prototype's screens, so every feature and string matches `ona-app.html`; only the layout and a few web-only flows differ. **Desktop-first from 960px**; below that the web app uses the phone layouts (tab bar, sheets, one column), because helpers and guests open its links from WhatsApp on a phone.
+
+- **Shell (960px and up):** 248px sidebar with the brand strips, the wedding switcher (names, your role, "Switch wedding" once there's more than one), the scope pill under it, then Home · Guests · Invitations · Lists, then Guest book keepsake and Hosts & helpers; at the bottom Notifications, Wedding details, Account, **Get the phone app** and the signed-in person. Contributors get My guests, Notifications, Account and Stop helping. Pushed screens (party edit, account, keepsake, invitation detail…) open in the main column with a back arrow, in a readable column (760px; 980px for wide screens like the keepsake and the spreadsheet mapping).
+- **Home:** two columns: Needs attention, your events (two across) and banners on the left; Latest replies and the keepsake card on the right.
+- **Guests:** a sortable table (Party with phone or email · Side · Added by · Seats · one column per event · details flags), status cells in All events and badges for a single event (§17), chips with counts for every status, **Showing N of total**, and **/** to search. Checkboxes select rows; the bulk bar offers **Mark sent**, **Add to event** and **Remove**, each with Undo. Clicking a row opens the party in a **420px side panel**; from 1280px it sits beside the table (which drops Side and Added by), below that it overlays it. Edit guest opens in the main column.
+- **Builder:** full width, no sidebar: sections on the left (the hub's rows), the form in the middle, and a live phone preview on the right that scrolls to and outlines the section being edited and updates as you type. **Edit** chips in the preview open that section. Header keeps the event picker, Preview and Publish / Share.
+- **Dialogs:** every sheet is a centred dialog up to 560px (Escape closes it, focus returns); full-screen flows (sign-in, preview, invite a helper) are centred cards. Toasts sit bottom-left of the main column.
+- **Web-only differences:**
+  - No **contacts** import (browsers can't read contacts): Add guests says "Adding from your contacts is in the Ona app on your phone." Spreadsheets also take a dropped file.
+  - **Exports and the keepsake PDF download** ("Download 173 parties", "Download PDF", "Copy download link" for the 24-hour link); a note picture is **Download picture**.
+  - **Paying:** Pay sends the browser to the payment provider's checkout page and the provider sends it back to the keepsake screen, which then shows the same states as the app: "Checking your payment…", unlocked, "Your payment is still being confirmed" (**Check again** · **Close**) or "The payment didn't go through. Try again." Closing without paying returns quietly.
+  - **Notifications:** push is "In the Ona app on your phone"; the web app sends no browser notifications (email is the web channel). *To confirm.*
+  - "this phone" reads "this browser" (an unfinished draft, the cover photo picker: "Choose a photo", JPEG or PNG up to 10 MB).
+  - **Helper invites** land on the web app (`/h/{token}`), at phone width, and the contributor can stay on the web.
+- **Offline:** the same quiet banner as the app, across the main column.
+
+#### 19.22a Public website and the web sign-in page (designed 24–25 Nov 2026)
+
+Signed-out visitors to the web app see Ona's public website, not the phone app's welcome screen. Signing out, starting over and an ended session all land on its Home. Designed on the website canvas (Design artifact: Home, Terms, Privacy, Contact, each at desktop and phone width), then built into `prototypes/ona-web.html` (Prototype → Website (signed out)). Reference copies of the four pages: `ona-frontend/docs/reference/website/`.
+
+- **Routes:** `/` Home, `/contact`, `/terms`, `/privacy`, `/sign-in`. A signed-in person opening `/` goes to their dashboard Home. The four public pages are prerendered (they're what WhatsApp and search engines read); everything else renders in the browser.
+- **Look:** the website has its own fixed light palette (paper `#FAF6EE`, ink `#1F1B16`, clay, gold, sage, and the deep indigo `#1E2A5A` of the hero) and never follows dark mode. Fraunces and Manrope, as everywhere. Illustrations are flat SVG built from the brand colours and the woven strip, kept simple on purpose. Every animation sits inside `prefers-reduced-motion: no-preference`.
+- **Nav (every page):** the logo (Home), How it works · For couples · For guests · Keepsake (anchors on Home) · Contact, then **Sign in** (a text link) and **Start on the web** (the dark button). On a phone the section links fold away; Sign in and Start on the web stay.
+- **Home:** hero ("They said yes. Now say it with *Ona*.", App Store and Google Play buttons, "Or start on the web →", "Your guests never need the app.", and the woven card, phone and "Attending · 3" illustration), the full-width dark band "Every celebration gets *its own invitation.*" with chips (Traditional, White wedding, Nikah, Registry, Reception, …more), One path from yes to RSVP (the steps), For guests (the animated cover, RSVP and music), the guest book keepsake, and the footer.
+- **Store buttons** open the **Get the Ona app** dialog (QR code, "Scan with your phone's camera. iPhone and Android.") on a desktop; on a phone they go straight to the store. Real store links are needed before launch.
+- **Terms and Privacy:** the legal text with highlighted placeholders (company name, address, RC number, governing law, dates) and "Draft for legal review · not yet in force". Not live until a lawyer has reviewed them.
+- **Contact:** topic chips as a radio group (My wedding, Payments & keepsakes, Signing in, Privacy request, Press or partnerships), each with its own hint; name, email, the wedding's link (optional) and the message; after sending, "Message sent" with **Send another**. The cards beside it: "Got an invitation?" (ask the couple; we can't share a wedding's details), hello@ona.app and privacy@ona.app. Sending needs an API endpoint (not built yet).
+- **Sign-in page (`/sign-in?next=`):** half and half.
+  - **Left, the brand half:** deep indigo in both themes, the logo, an illustration, "Pick up where *you left off.*" and "Your guest list, replies and invitations are all here, on the web or in the app."
+  - **Right, the form, in the app's theme:** "← Home" and "New to Ona? **Start on the web**"; **Welcome back**, "Sign in to see your wedding. No password needed."; Continue with Apple, Continue with Google, "or with your phone number", the number with **Send code** beside it. The code step replaces the form on the same page: "Enter your code", "Sent to +234 803 ••• 0100 on WhatsApp.", submits on the sixth digit, Use a different number, Send a new code, By SMS. Then the Terms and Privacy line, and **"Got an invitation?** You don't need an account. Open the link the couple sent you to see it and reply."
+  - **Below 760px** the brand half shrinks to an indigo bar with the logo and the woven stripe.
+  - **Four illustrations, one picked at random per visit, never the same twice in a row:** *Path* (a gold path through a faint adire pattern, from a ring to a check: Ọ̀nà), *Replies* (an open envelope with three replies), *Tile* (an adire medallion with a gold check, turning slowly), *Countdown* (a calendar page with the date circled by hand and "198 days to go"). Picked in the browser, never on the server, so the picture doesn't swap after load; the last one is remembered for the tab.
+  - The same sign-in form also sits in the **Save your invitation** dialog in the wizard, where leaving the page would lose the person's place. One component, two places.
+- **Start on the web** opens the wizard's first step signed out. Sign-in is deferred as in the app (§19.7), and the draft is kept in this browser.
+
 ## Changelog
 
 | Date | Change |
 |---|---|
+| 2026-11-25 | v1.15. Public website and the web sign-in page (§19.22a): Home, Contact, Terms and Privacy as the signed-out web app (prerendered, fixed light palette), the nav with Sign in and Start on the web, store buttons opening the Get the Ona app dialog, the contact form (needs an API endpoint), and `/sign-in` as its own half-and-half page with four illustrations picked at random; the sign-in form is shared with the wizard’s Save your invitation dialog. |
+| 2026-11-24 | v1.14. Couple web app designed (§19.22; `prototypes/ona-web.html`, replacing `ona-host-dashboard.html` and `ona-builder.html` as the desktop reference): sidebar shell, two-column Home, guest table with bulk actions and the party side panel, three-column builder with live preview, dialogs for sheets, and the web-only differences (no contacts, downloads, checkout redirect and return, notifications via the phone app). Also: the checkout copy names "the payment provider" where it isn't Paystack, since admins now choose the provider per currency (Paystack or Flutterwave, ona-api 23 Nov 2026). |
 | 2026-11-22 | v1.13.8. Admin portal: deleting an account no longer says signing in restores it (Restore is a choice, §19.21); keepsake purchase history shows Pending checkouts; build notes for `ona-admin` (CSR only, token storage, CSP, Lucide, self-hosted fonts) (§19.19). |
 | 2026-11-22 | v1.13.7. Contrast: `--placeholder` darkened to AA (`#817365` light, `#8D8071` dark) and the switch's off track outlined in `--field-border` (§19.12; `ona-app.html` tokens). |
 | 2026-11-22 | v1.13.6. Offline in the couple app: a banner while offline, loaded data stays, changes wait until the connection is back while the app is open (not queued across restarts); the session screen retries by itself (§19.2, §17.2). |

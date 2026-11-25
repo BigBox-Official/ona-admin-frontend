@@ -1,0 +1,33 @@
+<div class="ona-tfoot">
+  <span class="count">
+    @if (total() === 0) { Nothing to show }
+    @else { Showing <b class="num">{{ from() | number }}–{{ to() | number }}</b> of <b class="num">{{ total() | number }}</b> }
+    @if (note()) { · {{ note() }} }
+  </span>
+
+  @if (pageCount() > 1) {
+    <nav class="pages" aria-label="Pages">
+      <button class="ona-btn ghost sm" type="button" [disabled]="loading() || page() <= 1" (click)="go(page() - 1)">Previous</button>
+      @for (step of steps(); track $index) {
+        @if (step === 'gap') {
+          <span class="gap" aria-hidden="true">…</span>
+        } @else {
+          <button class="ona-btn sm num" [class.ghost]="step !== page()" type="button" [disabled]="loading()"
+                  [attr.aria-current]="step === page() ? 'page' : null" [attr.aria-label]="'Page ' + step" (click)="go(step)">{{ step }}</button>
+        }
+      }
+      <button class="ona-btn ghost sm" type="button" [disabled]="loading() || page() >= lastReachable()" (click)="go(page() + 1)">Next</button>
+    </nav>
+  }
+
+  <label class="size">
+    <span>Rows per page</span>
+    <select #sizeSelect class="ona-select" (change)="setSize(sizeSelect.value)">
+      @for (option of sizes; track option) { <option [value]="option" [selected]="option === size()">{{ option }}</option> }
+    </select>
+  </label>
+</div>
+@if (capped()) {
+  <p class="cap">Pages go as far as {{ lastReachable() | number }}. To reach older rows, narrow the search or the filters.</p>
+}
+<span class="sr" role="status">Page {{ page() }} of {{ pageCount() }}</span>

@@ -1,0 +1,28 @@
+<div class="field">
+  <span class="lab" [id]="listId + '-label'">{{ label() }}</span>
+  @if (value(); as v) {
+    <span class="chip">
+      <span class="text">{{ v.label }}</span>
+      <button type="button" class="x" [attr.aria-label]="'Clear ' + label()" (click)="clear()"><iconify name="lucide:x" /></button>
+    </span>
+  } @else {
+    <div class="combo">
+      <input #box class="ona-input" type="search" role="combobox" aria-autocomplete="list" autocomplete="off" [formControl]="term"
+             [attr.aria-labelledby]="listId + '-label'" [attr.aria-expanded]="open() && term.value.trim().length >= 2" [attr.aria-controls]="listId"
+             [attr.aria-activedescendant]="open() && options().length ? listId + '-' + active() : null"
+             [placeholder]="placeholder()" (focus)="open.set(true)" (input)="open.set(true)" (keydown)="onKeydown($event)">
+      @if (open() && term.value.trim().length >= 2) {
+        <div class="list" [id]="listId" role="listbox" [attr.aria-label]="label() + ' results'">
+          @for (o of options(); track o.id; let i = $index) {
+            <button type="button" role="option" [id]="listId + '-' + i" [class.hi]="active() === i" [attr.aria-selected]="active() === i"
+                    (mousedown)="$event.preventDefault()" (click)="pick(o)" (mouseenter)="active.set(i)">
+              <b>{{ o.label }}</b><span class="muted">{{ o.detail }}</span>
+            </button>
+          } @empty {
+            <div class="empty" role="status">{{ searching() ? 'Searching…' : 'No match. Names, emails, phone numbers and exact ids work.' }}</div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

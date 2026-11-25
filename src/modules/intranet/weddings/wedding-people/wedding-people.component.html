@@ -1,0 +1,31 @@
+<div class="ona-tablewrap">
+  <table class="ona-table">
+    <thead><tr><th>Person</th><th>Role</th><th>Phone</th><th>Contributor rules</th><th>Joined</th><th>Removed</th></tr></thead>
+    <tbody>
+      @for (m of members(); track m.id) {
+        <tr [class.click]="!!m.userId" (click)="open(m)">
+          <td>
+            <span class="ona-who">
+              <span class="ona-av" aria-hidden="true">{{ initials(m.name) }}</span>
+              <span>
+                @if (m.userId) { <a [routerLink]="['/accounts', m.userId]" (click)="$event.stopPropagation()">{{ m.name || 'Account' }}</a> }
+                @else { <b>{{ m.name || 'Invited helper' }}</b> }
+                <small>{{ m.userId ? 'Account linked' : 'Invited, no account yet' }}</small>
+              </span>
+            </span>
+          </td>
+          <td>{{ role(m.role) }}</td>
+          <td class="num">{{ phone(m.phone) || '—' }}</td>
+          <td>
+            @if (m.role === 'contributor') {
+              Up to <b class="num">{{ m.quota }}</b> parties · +{{ m.plusOneCap }} each@if (m.requiresApproval) { · approval }
+            } @else { <span class="muted">—</span> }
+          </td>
+          <td>@if (m.joinedAt) { {{ date(m.joinedAt) }} } @else { <span class="ona-badge warn">Invited {{ ago(m.invitedAt) }}</span> }</td>
+          <td>{{ m.removedAt ? date(m.removedAt) : '—' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<p class="muted note">Helper invite links are credentials, so they’re never shown here.</p>

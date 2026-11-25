@@ -1,0 +1,28 @@
+<ona-confirm-dialog [(visible)]="visible" [title]="label() + ' in ' + currency()" [sub]="'Now ' + now()"
+                    [operation]="form.controls.mode.value === 'off' ? 'keepsake_price.removed' : 'keepsake_price.set'"
+                    confirmLabel="Save price" [busy]="busy()" [error]="error()" (confirmed)="submit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset class="ona-radios">
+      <legend class="sr">What {{ label() }} costs in {{ currency() }}</legend>
+      <label class="ona-radio">
+        <input type="radio" value="charge" formControlName="mode">
+        <span>
+          <b>Charge</b>
+          <span class="ona-money">
+            <span class="sym" aria-hidden="true">{{ symbol() }}</span>
+            <input class="ona-input num" formControlName="amount" inputmode="decimal" placeholder="0" [attr.aria-label]="'Price in ' + currency()" (focus)="chargeFocus()">
+          </span>
+        </span>
+      </label>
+      <label class="ona-radio"><input type="radio" value="free" formControlName="mode"><span><b>Free</b></span></label>
+      @if (!isClassic()) {
+        <label class="ona-radio">
+          <input type="radio" value="off" formControlName="mode">
+          <span><b>Not for sale</b><span class="muted small">Hidden from couples paying in this currency.</span></span>
+        </label>
+      }
+    </fieldset>
+    <button type="submit" class="sr" tabindex="-1">Save price</button>
+  </form>
+  <p class="muted small">In whole {{ currency() === 'NGN' ? 'naira' : 'units' }}; saved in {{ currency() === 'NGN' ? 'kobo' : 'minor units' }}. Weddings that already have {{ label() }} keep it.</p>
+</ona-confirm-dialog>

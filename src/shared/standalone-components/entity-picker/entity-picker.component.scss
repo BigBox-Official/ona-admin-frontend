@@ -1,0 +1,13 @@
+:host { display: block; min-width: 220px; }
+.field { display: grid; gap: 4px; }
+.lab { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.combo { position: relative; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 6px 0 12px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent-text); font-weight: 600; max-width: 100%; }
+.text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.x { border: 0; background: none; color: inherit; padding: 4px; border-radius: 6px; cursor: pointer; display: inline-flex; }
+.x:hover { background: var(--accent-tint); }
+.list { position: absolute; z-index: 30; left: 0; right: 0; top: 44px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 6px; display: grid; min-width: 260px; }
+.list button { display: grid; text-align: left; gap: 0; border: 0; background: none; padding: 8px 10px; border-radius: 8px; cursor: pointer; color: var(--text); }
+.list button.hi { background: var(--sunken); }
+.list .muted { font-size: 12px; }
+.empty { padding: 10px; color: var(--muted); font-size: 13px; }

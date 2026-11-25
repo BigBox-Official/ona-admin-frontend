@@ -1,0 +1,47 @@
+<ona-confirm-dialog [(visible)]="visible" [title]="'Refund ' + design() + ' to the buyer?'" [sub]="weddingName()"
+                    operation="wedding.keepsake_refund_requested" confirmLabel="Refund payment" [danger]="true"
+                    [effects]="effects()" [canConfirm]="canConfirm()" [busy]="busy()" [error]="error()" (confirmed)="submit()">
+  <form class="fields" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <dl class="facts">
+      <div><dt>Paid with {{ provider() }}</dt><dd>{{ money(purchase().amount) }}</dd></div>
+      @if (purchase().refundedAmount) { <div><dt>Already given back</dt><dd>{{ money(purchase().refundedAmount) }}</dd></div> }
+      @if (purchase().refundPendingAmount) { <div><dt>Waiting for {{ provider() }} to confirm</dt><dd>{{ money(purchase().refundPendingAmount) }}</dd></div> }
+      <div><dt>Still to give back</dt><dd>{{ money(remaining()) }}</dd></div>
+    </dl>
+
+    <fieldset class="ona-radios">
+      <legend class="sr">How much to refund</legend>
+      <label class="ona-radio">
+        <input type="radio" value="full" formControlName="mode">
+        <span><b>Everything still owed</b><span class="muted small">{{ money(remaining()) }}. {{ design() }} locks again once {{ provider() }} confirms.</span></span>
+      </label>
+      <label class="ona-radio">
+        <input type="radio" value="part" formControlName="mode">
+        <span>
+          <b>Part of it</b>
+          <span class="ona-money">
+            <span class="sr" id="refund-unit">Amount in {{ unit() }}</span>
+            <input class="ona-input num" formControlName="amount" inputmode="decimal" placeholder="0" aria-describedby="refund-unit" (focus)="amountFocus()">
+          </span>
+          <span class="muted small">In {{ unit() }}, up to {{ money(remaining()) }}.</span>
+        </span>
+      </label>
+    </fieldset>
+    @if (form.controls.mode.value === 'part' && form.controls.amount.value && !amountOk()) {
+      <p class="ona-err" role="alert">Enter an amount from {{ money(1) }} up to {{ money(remaining()) }}.</p>
+    }
+
+    <div class="ona-field">
+      <label for="refund-reason">Reason <span class="muted soft">(admins and the provider)</span></label>
+      <textarea class="ona-input" id="refund-reason" maxlength="200" formControlName="reason" placeholder="What happened, and a support ticket number if there is one"></textarea>
+      <span class="hint">10 to 200 characters. Kept in the audit log and sent to {{ provider() }}.</span>
+    </div>
+
+    <div class="ona-field">
+      <label for="refund-confirm">Type REFUND to confirm</label>
+      <input class="ona-input mono" id="refund-confirm" formControlName="confirm" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <span class="hint">This sends money back to the buyer.</span>
+    </div>
+    <button type="submit" class="sr" tabindex="-1">Refund payment</button>
+  </form>
+</ona-confirm-dialog>

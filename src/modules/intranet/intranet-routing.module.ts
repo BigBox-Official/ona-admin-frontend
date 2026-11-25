@@ -13,6 +13,7 @@ const routes: Routes = [
       { path: 'weddings', loadChildren: () => import('./weddings/weddings.module').then((m) => m.WeddingsModule) },
       { path: 'music', loadChildren: () => import('./music-library/music-library.module').then((m) => m.MusicLibraryModule) },
       { path: 'keepsakes', loadChildren: () => import('./keepsakes/keepsakes.module').then((m) => m.KeepsakesModule) },
+      { path: 'payments', loadChildren: () => import('./payments/payments.module').then((m) => m.PaymentsModule) },
       { path: 'audit-log', loadChildren: () => import('./audit-log/audit-log.module').then((m) => m.AuditLogModule) },
       { path: '**', component: Error404Component, title: 'Not found | Ona Admin' },
     ]

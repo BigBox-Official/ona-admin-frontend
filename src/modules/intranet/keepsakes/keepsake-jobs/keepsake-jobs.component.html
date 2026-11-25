@@ -1,0 +1,35 @@
+<div class="ona-filters">
+  <label class="sr" for="job-status">Status</label>
+  <select class="ona-select" id="job-status" [value]="statusFilter() ?? ''" (change)="setStatus(statusSelect.value)" #statusSelect>
+    <option value="">Every status</option>
+    @for (s of statuses; track s.key) { <option [value]="s.key" [selected]="statusFilter() === s.key">{{ s.label }}</option> }
+  </select>
+</div>
+
+@if (error()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ error() }}</span></div>
+} @else {
+  <div class="ona-tablewrap" [attr.aria-busy]="loading()">
+    <table class="ona-table">
+      <thead><tr><th>Requested</th><th>Wedding</th><th>By</th><th>Design</th><th>Status</th><th class="right">Pages</th><th class="right">Size</th></tr></thead>
+      <tbody>
+        @for (j of items(); track j.id) {
+          <tr class="click" (click)="open(j.weddingId)">
+            <td>{{ dateTime(j.createdAt) }}</td>
+            <td><a class="plain" [routerLink]="['/weddings', j.weddingId]" (click)="$event.stopPropagation()">{{ j.nameA }} &amp; {{ j.nameB }}</a></td>
+            <td><a class="plain" [routerLink]="['/accounts', j.requestedByUserId]" (click)="$event.stopPropagation()">Account</a></td>
+            <td class="muted">—</td>
+            <td><span class="ona-badge" [class]="statusOf(j.status).tone">{{ statusOf(j.status).label }}</span></td>
+            <td class="right num">{{ j.pages ?? '—' }}</td>
+            <td class="right num">{{ j.bytes ? (j.bytes / 1000000).toFixed(1) + ' MB' : '—' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7"><div class="ona-empty">@if (loading()) { <span class="muted" role="status">Loading keepsakes…</span> } @else { <span class="muted">No keepsakes with that status.</span> }</div></td></tr>
+        }
+      </tbody>
+    </table>
+    <ona-pager [page]="pageNo()" [size]="limit()" [total]="pagination()?.total ?? 0" [shown]="items().length" [loading]="loading()"
+               (pageChange)="setPage($event)" (sizeChange)="setSize($event)" />
+  </div>
+  <p class="muted foot">A failed render doesn’t use up one of the couple’s 5 a day, and there’s no retry here: they make it again. The design isn’t listed yet: the API doesn’t send it on a job.</p>
+}

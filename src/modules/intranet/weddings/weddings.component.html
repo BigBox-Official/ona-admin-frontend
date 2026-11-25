@@ -1,2 +1,71 @@
-<ona-page-head title="Weddings" sub="Every wedding on the platform." />
-<p class="empty">Built in milestone 4.</p>
+<ona-page-head title="Weddings"
+  [sub]="total() === undefined ? 'Every wedding on the platform' : (total() | number) + ' weddings · ' + (live() | number) + ' live invitations'" />
+
+<div class="ona-filters">
+  <div class="ona-search">
+    <iconify name="lucide:search" />
+    <label class="sr" for="weddings-search">Search weddings</label>
+    <input class="ona-input" id="weddings-search" type="search" [formControl]="searchBox" autocomplete="off"
+           placeholder="Couple’s names, link name (old ones too) or id">
+  </div>
+  <div class="ona-chips" role="group" aria-label="Status">
+    @for (s of statuses(); track s.label) {
+      <button class="ona-chip" type="button" [attr.aria-pressed]="statusFilter() === s.key" (click)="setFilter({ status: s.key ?? null })">
+        {{ s.label }} @if (s.count !== null) { <span class="n num">{{ s.count | number }}</span> }
+      </button>
+    }
+  </div>
+</div>
+
+@if (error()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ error() }}</span></div>
+} @else {
+  <div class="ona-tablewrap" [attr.aria-busy]="loading()">
+    <table class="ona-table">
+      <thead>
+        <tr><th>Wedding</th><th>Owner</th><th>Status</th><th>When</th><th class="right">Invitations</th><th class="right">Parties</th><th>Created</th></tr>
+      </thead>
+      <tbody>
+        @for (w of items(); track w.id) {
+          <tr class="click" (click)="open(w.id)">
+            <td>
+              <span class="ona-who">
+                <span class="ona-mono" aria-hidden="true">{{ monogram(w) }}</span>
+                <span>
+                  <a [routerLink]="['/weddings', w.id]" (click)="$event.stopPropagation()">{{ w.nameA }} &amp; {{ w.nameB }}</a>
+                  <small>ona.app/{{ w.slug }}</small>
+                </span>
+              </span>
+            </td>
+            <td>
+              @if (w.owner?.userId; as ownerId) {
+                <a class="plain-link" [routerLink]="['/accounts', ownerId]" (click)="$event.stopPropagation()">{{ w.owner?.name || 'Owner' }}</a>
+              } @else { — }
+            </td>
+            <td><span class="ona-badge" [class]="statusOf(w.status).tone">{{ statusOf(w.status).label }}</span></td>
+            <td>
+              @if (w.state === 'past') {
+                <span class="ona-badge grey plain">Past</span> <span class="muted">{{ dayShort(w.lastEventDate) }}</span>
+              } @else { {{ day(w.nextEventDate) }} }
+            </td>
+            <td class="right num">{{ w.liveInvitationCount }}/{{ w.invitationCount }} live</td>
+            <td class="right num">{{ w.partyCount | number }}</td>
+            <td>{{ date(w.createdAt) }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7">
+              @if (loading()) {
+                <div class="ona-empty" role="status"><span class="muted">Loading weddings…</span></div>
+              } @else {
+                <div class="ona-empty"><b>No weddings match</b><span class="muted">Search covers both names, current and old link names, and exact ids. Accents count: “Tolu” won’t find “Tolú”.</span></div>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <ona-pager [page]="pageNo()" [size]="limit()" [total]="pagination()?.total ?? 0" [shown]="items().length" [loading]="loading()"
+               (pageChange)="setPage($event)" (sizeChange)="setSize($event)" />
+  </div>
+}

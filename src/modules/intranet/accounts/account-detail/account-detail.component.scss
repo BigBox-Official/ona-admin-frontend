@@ -1,0 +1,11 @@
+.dhead { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 6px; }
+.who { display: flex; gap: 14px; align-items: center; }
+.ona-av.big { width: 52px; height: 52px; font-size: 17px; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.tip { display: inline-flex; }
+.idcopy { font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; }
+.idcopy:hover { color: var(--text); text-decoration: underline; }
+.danger-ghost { color: var(--accent-text); }
+.note { margin: 0; }
+.soft { font-weight: 500; }

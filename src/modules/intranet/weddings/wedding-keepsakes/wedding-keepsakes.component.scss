@@ -1,0 +1,11 @@
+.designs { margin-bottom: 16px; display: grid; gap: 10px; }
+.small { font-size: 13px; }
+.kdes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.kd { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+details { margin-top: 2px; }
+summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+.history { margin-top: 8px; }
+.note { margin-top: 10px; }
+.note-inline { display: block; margin-top: 2px; }
+.plain-link { color: var(--text); }
+@media (max-width: 900px) { .kdes { grid-template-columns: 1fr; } }

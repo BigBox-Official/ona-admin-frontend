@@ -1,0 +1,44 @@
+@if (error()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ error() }} <button class="ona-link" type="button" (click)="load()">Try again</button></span></div>
+} @else {
+  <div class="ona-tablewrap" [attr.aria-busy]="loading()">
+    <table class="ona-table prices">
+      <thead>
+        <tr><th>Currency</th>@for (d of designs; track d) { <th>{{ designLabel(d) }}</th> }<th>Last changed</th><th><span class="sr">Actions</span></th></tr>
+      </thead>
+      <tbody>
+        @for (c of currencies(); track c) {
+          <tr>
+            <td><b>{{ c }}</b>@if (c === 'USD') { <br><span class="muted small">Fallback for currencies with no prices</span> }</td>
+            @for (d of designs; track d) {
+              <td>
+                <button class="pricecell" [class.off]="!priceOf(d, c) && d !== 'classic'" type="button"
+                        [attr.aria-label]="designLabel(d) + ' in ' + c + ': ' + label(d, c) + '. Change'" (click)="edit(d, c)">
+                  {{ label(d, c) }}<iconify name="lucide:pencil" class="pen" />
+                </button>
+              </td>
+            }
+            <td class="muted">{{ lastChanged(c) }}</td>
+            <td class="right">@if (c !== 'USD') { <button class="ona-btn ghost sm" type="button" (click)="askRemove(c)">Remove</button> }</td>
+          </tr>
+        } @empty {
+          <tr><td [attr.colspan]="designs.length + 3"><div class="ona-empty">@if (loading()) { <span class="muted" role="status">Loading prices…</span> } @else { <b>No prices yet</b><span class="muted">Add a currency to start selling designs.</span> }</div></td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ona-two notes">
+    <div class="ona-note"><iconify name="lucide:info" /><span><b>How a wedding is priced.</b> In its own currency (set in the couple’s wedding details). If that currency has no prices here, it pays in USD. A design with no price isn’t for sale, so it’s hidden from the couple’s picker; Classic is free until it’s priced.</span></div>
+    <div class="ona-note"><iconify name="lucide:info" /><span><b>Each design is sold on its own.</b> Buying Signature doesn’t unlock Heirloom, and there’s no upgrade discount. Changing a price only affects new purchases.</span></div>
+  </div>
+}
+
+@if (editing(); as e) {
+  <ona-price-dialog [(visible)]="priceOpen" [design]="e.design" [currency]="e.currency" [price]="editingPrice()" (saved)="load()" />
+}
+<ona-add-currency-dialog [(visible)]="adding" [existing]="currencies()" (saved)="load()" />
+
+<ona-confirm-dialog [(visible)]="removeOpen" [title]="'Remove ' + removing() + ' prices?'" operation="keepsake_price.removed" confirmLabel="Remove" [danger]="true"
+                    [effects]="['Weddings set to ' + removing() + ' pay in USD instead, from now on.', 'Weddings that already bought a design keep it.']"
+                    [busy]="busy()" [error]="actionError()" (confirmed)="confirmRemove()" />

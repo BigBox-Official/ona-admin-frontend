@@ -1,0 +1,89 @@
+@if (error()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ error() }} <button class="ona-link" type="button" (click)="load()">Try again</button></span></div>
+} @else {
+  @if (noneOn()) {
+    <div class="ona-note lead" role="alert"><iconify name="lucide:triangle-alert" /><span><b>No payment provider is switched on.</b> Nobody can pay for a keepsake on the web until one has its keys set on the API’s server.</span></div>
+  }
+
+  <div class="providers" [attr.aria-busy]="loading()">
+    @for (p of providers(); track p.provider) {
+      <section class="ona-card provider" [attr.aria-label]="label(p.provider)">
+        <header>
+          <h2>{{ label(p.provider) }}</h2>
+          @if (loading()) { <span class="ona-badge grey plain">…</span> }
+          @else if (p.on) { <span class="ona-badge ok">On</span> }
+          @else { <span class="ona-badge grey">Off</span> }
+        </header>
+        @if (!loading()) {
+          @if (p.on) {
+            <p class="muted small">Can charge in {{ joined(p.currencies) }}.</p>
+          } @else {
+            <p class="muted small">Its keys aren’t set on the API’s server, so it can’t take payments.</p>
+          }
+        }
+      </section>
+    }
+  </div>
+
+  <div class="ona-tablewrap" [attr.aria-busy]="loading()">
+    <table class="ona-table">
+      <thead>
+        <tr>
+          <th>Currency</th>
+          <th>Payment Provider</th>
+<!--          <th>Why</th>-->
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.currency) {
+          <tr>
+            <td><b>{{ r.currency }}</b></td>
+            <td>
+              @if (r.provider) {
+                <img style="width: 30px!important; max-height: 24px; object-fit: contain;" [src]="logos[r.provider]" alt="" /> {{ label(r.provider) }}
+              } @else { <span class="nobody">Nobody</span> }
+            </td>
+<!--            <td>-->
+<!--              @switch (r.source) {-->
+<!--                @case ('admin') { <span class="ona-badge admin">Your choice</span> }-->
+<!--                @case ('default') { <span class="ona-badge grey plain">Default</span> }-->
+<!--                @default { <span class="ona-badge warn">Can’t be paid for</span> }-->
+<!--              }-->
+<!--              @if (r.source === 'none' && r.chosen) { <span class="muted small why">You chose {{ label(r.chosen) }}, which can’t take it now (it’s switched off).</span> }-->
+<!--            </td>-->
+            <td class="right">
+              <div class="row-actions">
+                @if (r.chosen) {
+                  <button class="ona-btn sm" type="button" [attr.aria-label]="'Use the default provider for ' + r.currency" (click)="askReset(r.currency)">Use the default</button>
+                }
+                @if (canTake(r.currency).length) {
+                  <button class="ona-btn ghost sm" type="button" [attr.aria-label]="'Change the provider for ' + r.currency" (click)="change(r)">Change</button>
+                } @else {
+                  <span class="tip" [pTooltip]="whyNoChange(r.currency)" tooltipPosition="left" tabindex="0" [attr.aria-label]="'Change: ' + whyNoChange(r.currency)">
+                    <button class="ona-btn ghost sm" type="button" disabled>Change</button>
+                  </span>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="100%"><div class="ona-empty">@if (loading()) { <span class="muted" role="status">Loading currencies…</span> } @else { <b>No currencies yet</b><span class="muted">A currency shows here once a provider can charge it or a keepsake price uses it.</span> }</div></td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ona-two notes">
+    <div class="ona-note"><iconify name="lucide:info" /><span><b>Default.</b> With no choice, a currency goes to the first provider that is on and can charge it. A choice never moves on its own: if its provider is switched off, nobody takes that currency until you change it or go back to the default.</span></div>
+    <div class="ona-note"><iconify name="lucide:info" /><span><b>New checkouts only.</b> A payment already started finishes, and is refunded, with the provider it began with. Changing a choice never touches a purchase.</span></div>
+  </div>
+}
+
+@if (changing(); as row) {
+  <ona-provider-dialog [(visible)]="changeOpen" [row]="row" [providers]="providers()" (saved)="saved($event)" />
+}
+
+<ona-confirm-dialog [(visible)]="resetOpen" [title]="'Use the default for ' + resetting() + '?'" operation="payment_currency.removed" confirmLabel="Use the default"
+                    [effects]="[defaultFor(resetting()) ? 'New checkouts in ' + resetting() + ' go to **' + label(defaultFor(resetting())) + '**, the first provider that is on and can charge it.' : 'No provider that is on can charge ' + resetting() + ', so nobody takes it.', 'Payments already started keep the provider they began with.']"
+                    [busy]="busy()" [error]="actionError()" (confirmed)="confirmReset()" />

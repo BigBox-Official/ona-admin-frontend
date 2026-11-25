@@ -1,0 +1,32 @@
+# Security headers and caching for the Ona Admin portal (staging).
+# Format: Cloudflare Pages and Netlify `_headers`. Copy to the build's root as `_headers`:  cp deploy/_headers.staging dist/ona-admin/browser/_headers
+# On another host, send the same headers (deploy/nginx.conf.example shows nginx). See deploy/README.md.
+#
+# The Content-Security-Policy is strict on purpose: an admin session can read every guest list.
+#   script-src 'self'          no inline scripts and no third-party scripts (the build has none; `inlineCritical` is off for this reason)
+#   style-src ... 'unsafe-inline'   Angular and PrimeNG set inline styles; styles can't run code, and a nonce needs a server to make one
+#   connect-src                the portal itself and the API's origin (staging). The API origin must match environment.staging.ts.
+#   media-src https:           music samples play from the https:// links admins enter (audio can't run code; narrow it to your CDN if you like)
+#   frame-ancestors 'none'     nobody may embed the portal (only works as a header, not in a <meta>)
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self' https:; connect-src 'self' https://test.ona.app; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; frame-src 'none'; manifest-src 'self'; worker-src 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  X-Robots-Tag: noindex, nofollow
+
+# index.html is left to the host's default (Cloudflare Pages and Netlify both revalidate it, so a release shows at once).
+# Built files have a hash in their name, so they never change: cache them for a year.
+/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/*.css
+  Cache-Control: public, max-age=31536000, immutable
+/media/*
+  Cache-Control: public, max-age=31536000, immutable
+# The icon set and the logo keep their names: let the browser check them each day.
+/assets/*
+  Cache-Control: public, max-age=86400

@@ -1,0 +1,88 @@
+<div class="ona-filters filters">
+  <div class="ona-field search">
+    <label class="cap" for="tx-search">Search</label>
+    <input class="ona-input" id="tx-search" type="search" [formControl]="searchBox" autocomplete="off" placeholder="Reference, provider id or buyer id">
+  </div>
+  <div class="ona-field">
+    <label class="cap" for="tx-status">Status</label>
+    <select class="ona-select" id="tx-status" #statusSelect (change)="setFilter({ status: statusSelect.value || null })">
+      <option value="">Any status</option>
+      @for (s of statuses; track s) { <option [value]="s" [selected]="statusFilter() === s">{{ s === 'paid' ? 'Paid' : s === 'pending' ? 'Pending' : 'Refunded in full' }}</option> }
+    </select>
+  </div>
+  <div class="ona-field">
+    <label class="cap" for="tx-provider">Provider</label>
+    <select class="ona-select" id="tx-provider" #providerSelect (change)="setFilter({ provider: providerSelect.value || null })">
+      <option value="">Any provider</option>
+      @for (p of providers; track p) { <option [value]="p" [selected]="providerFilter() === p">{{ providerLabel(p) }}</option> }
+    </select>
+  </div>
+  <div class="ona-field">
+    <label class="cap" for="tx-currency">Currency</label>
+    <select class="ona-select" id="tx-currency" #currencySelect (change)="setFilter({ currency: currencySelect.value || null })">
+      <option value="">Any currency</option>
+      @for (c of currencies; track c) { <option [value]="c" [selected]="currencyFilter() === c">{{ c }}</option> }
+    </select>
+  </div>
+  <div class="ona-field">
+    <label class="cap" for="tx-from">Started from</label>
+    <input class="ona-input date" id="tx-from" type="date" #fromInput [value]="fromDay()" [max]="toDay() || null" (change)="setFilter({ from: fromInput.value || null })">
+  </div>
+  <div class="ona-field">
+    <label class="cap" for="tx-to">Up to (included)</label>
+    <input class="ona-input date" id="tx-to" type="date" #toInput [value]="toDay()" [min]="fromDay() || null" (change)="setFilter({ to: toInput.value || null })">
+  </div>
+  <label class="ona-check check"><input type="checkbox" #refundedBox [checked]="refundedOnly()" (change)="setFilter({ refunded: refundedBox.checked ? 'true' : null })"> Refunded in full or in part</label>
+  @if (filtered()) { <button class="ona-link clear" type="button" (click)="clear()">Clear filters</button> }
+</div>
+
+@if (error()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ error() }}</span></div>
+} @else {
+  <div class="ona-tablewrap" [attr.aria-busy]="loading()">
+    <table class="ona-table">
+      <thead>
+        <tr><th>Started</th><th>Reference</th><th>Paid for</th><th>Provider</th><th class="right">Amount</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        @for (t of rows(); track t.id) {
+          @let s = state(t);
+          <tr class="click" (click)="selected.set(t.id)">
+            <td>{{ dateTime(t.createdAt) }}</td>
+            <td>
+              <button class="ona-link ref" type="button" [attr.aria-label]="'Open payment ' + (t.providerRef || t.reference)" (click)="selected.set(t.id); $event.stopPropagation()">{{ t.providerRef || t.reference }}</button>
+            </td>
+            <td>
+              @if (t.product; as p) {
+                <a class="plain-link" [routerLink]="['/weddings', p.weddingId]" (click)="$event.stopPropagation()">{{ p.nameA }} &amp; {{ p.nameB }}</a>
+                <small class="muted"><br>{{ designLabel(p.design) }} keepsake</small>
+              } @else { <span class="muted">Gone (the wedding was deleted)</span> }
+            </td>
+            <td>{{ providerLabel(t.provider) }}</td>
+            <td class="right num">
+              {{ money(t.amount, t.currency) }}
+              @if (t.refundedAmount > 0) { <small class="muted"><br>{{ money(t.refundedAmount, t.currency) }} back</small> }
+              @if (t.refundPendingAmount > 0) { <small class="muted"><br>{{ money(t.refundPendingAmount, t.currency) }} waiting</small> }
+            </td>
+            <td><span class="ona-badge" [class]="s.tone">{{ s.label }}</span></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6">
+            <div class="ona-empty">
+              @if (loading()) { <span class="muted" role="status">Loading transactions…</span> }
+              @else if (filtered()) { <b>Nothing matches these filters</b><span class="muted">Try another reference, or clear the filters.</span> }
+              @else { <b>No payments yet</b><span class="muted">A payment shows here when a couple starts a checkout.</span> }
+            </div>
+          </td></tr>
+        }
+      </tbody>
+    </table>
+    @if (rows().length || (pagination()?.total ?? 0) > 0) {
+      <ona-pager [page]="pageNo()" [size]="limit()" [total]="pagination()?.total ?? 0" [shown]="rows().length" [loading]="loading()"
+                 (pageChange)="setPage($event)" (sizeChange)="setSize($event)" />
+    }
+  </div>
+}
+<p class="muted note small">Times are UTC. The date range is by when the checkout began. Searches aren’t logged.</p>
+
+<ona-transaction-drawer [id]="selected()" (requested)="refreshed()" (closed)="selected.set(null)" />

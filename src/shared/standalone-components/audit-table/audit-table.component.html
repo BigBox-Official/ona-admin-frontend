@@ -1,0 +1,27 @@
+<div class="ona-tablewrap">
+  <table class="ona-table">
+    <thead><tr><th>When</th><th>What</th><th>Who</th><th>Wedding or account</th><th>Details</th></tr></thead>
+    <tbody>
+      @for (entry of rows(); track entry.id) {
+        <tr [class.click]="clickable()" [attr.tabindex]="clickable() ? 0 : null" (click)="clickable() && open.emit(entry)" (keydown.enter)="clickable() && open.emit(entry)">
+          <td class="when">{{ relative(entry.at) }}<br><span class="muted small">{{ dateTime(entry.at) }} UTC</span></td>
+          <td>
+            <span class="ona-badge plain" [class.admin]="entry.action === 'admin'" [class.grey]="entry.action !== 'admin'">{{ entry.action === 'admin' ? 'Admin' : title(entry) }}</span>
+            @if (entry.operation) { <br><b class="op">{{ title(entry) }}</b> }
+          </td>
+          <td>
+            @if (entry.actorUserId) { <a class="plain-link" [routerLink]="['/accounts', entry.actorUserId]">{{ entry.actorName }}</a> }
+            @else { <span class="muted">Ona (scheduled)</span> }
+          </td>
+          <td>
+            @if (entry.weddingId) { <a class="plain-link" [routerLink]="['/weddings', entry.weddingId]">{{ entry.weddingNames }}</a> }
+            @else if (accountId(entry); as id) { <a class="plain-link" [routerLink]="['/accounts', id]">Account</a> }
+            @else { <span class="muted">—</span> }
+          </td>
+          <td class="detail">{{ sentence(entry) }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <ng-content />
+</div>

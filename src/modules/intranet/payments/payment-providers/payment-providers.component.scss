@@ -1,0 +1,10 @@
+.providers { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.provider { display: grid; gap: 8px; align-content: start; }
+.provider header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.provider h2 { margin: 0; font: 600 16px var(--f-body); }
+.small { font-size: 12px; }
+.notes { margin-top: 16px; }
+.row-actions { display: inline-flex; gap: 6px; }
+.tip { display: inline-flex; }
+.nobody { color: var(--muted); }
+.why { display: block; margin-top: 4px; max-width: 34ch; }

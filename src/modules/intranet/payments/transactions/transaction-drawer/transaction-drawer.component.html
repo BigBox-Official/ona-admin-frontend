@@ -1,0 +1,62 @@
+<p-drawer onaDrawerFocus [visible]="!!id()" (visibleChange)="onVisible($event)" position="right" [modal]="true" [dismissible]="true" [showCloseIcon]="true" [closeOnEscape]="!refundOpen()"
+          styleClass="ona-drawer" [style]="{ width: 'min(480px, 100%)' }" header="Payment" ariaCloseLabel="Close">
+  @if (error()) {
+    <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ error() }}</span></div>
+  } @else if (detail(); as d) {
+    <div class="body">
+      <p><span class="ona-badge" [class]="state().tone">{{ state().label }}</span></p>
+      <dl class="ona-kv narrow">
+        <dt>Amount</dt><dd><b>{{ money(d.amount, d.currency) }}</b> · {{ provider() }}</dd>
+        @if (d.refundedAmount > 0) { <dt>Given back</dt><dd>{{ money(d.refundedAmount, d.currency) }}</dd> }
+        @if (d.refundPendingAmount > 0) { <dt>Waiting</dt><dd>{{ money(d.refundPendingAmount, d.currency) }} asked of {{ provider() }}@if (d.refundRequestedAt) { · {{ dateTime(d.refundRequestedAt) }} }</dd> }
+        @if (d.status === 'paid' && (d.refundedAmount > 0 || d.refundPendingAmount > 0)) { <dt>Left to refund</dt><dd>{{ money(left(), d.currency) }}</dd> }
+        <dt>Paid for</dt>
+        <dd>
+          @if (d.product; as p) {
+            <a [routerLink]="['/weddings', p.weddingId]" (click)="closed.emit()">{{ p.nameA }} &amp; {{ p.nameB }}</a> · {{ designLabel(p.design) }} keepsake
+          } @else { <span class="muted">Gone (the wedding was deleted)</span> }
+        </dd>
+        <dt>Paid by</dt>
+        <dd>@if (d.buyer; as b) { <a [routerLink]="['/accounts', b.id]" (click)="closed.emit()">{{ b.name || 'Account' }}</a> } @else { <a [routerLink]="['/accounts', d.buyerUserId]" (click)="closed.emit()">Account</a> }</dd>
+        <dt>Started</dt><dd>{{ dateTime(d.createdAt) }}</dd>
+        @if (d.paidAt) { <dt>Paid</dt><dd>{{ dateTime(d.paidAt) }}</dd> }
+        @if (d.refundedAt) { <dt>Refunded</dt><dd>{{ dateTime(d.refundedAt) }}</dd> }
+        @if (d.providerRef) { <dt>{{ provider() }} id</dt><dd class="ref">{{ d.providerRef }}</dd> }
+        <dt>Our reference</dt><dd class="ref">{{ d.reference }}</dd>
+      </dl>
+
+      <div>
+        <p class="cap">Refunds the provider confirmed</p>
+        @if (d.refunds.length) {
+          <ul class="refunds">
+            @for (r of d.refunds; track r.providerRefundId) {
+              <li><b>{{ money(r.amount, d.currency) }}</b><span class="muted small">{{ dateTime(r.createdAt) }}</span><span class="ref muted">{{ r.providerRefundId }}</span></li>
+            }
+          </ul>
+        } @else { <p class="muted">None yet.</p> }
+      </div>
+
+      @if (d.status === 'paid' && left() > 0) {
+        <div class="refund">
+          @if (!whyNot()) {
+            <button class="ona-btn ghost" type="button" (click)="refundOpen.set(true)"><iconify name="lucide:undo-2" />Refund payment</button>
+            <p class="muted small">Ona only asks {{ provider() }}. The refund shows here once {{ provider() }} confirms it.</p>
+          } @else {
+            <span class="tip" [pTooltip]="whyNot()" tooltipPosition="left" tabindex="0" [attr.aria-label]="'Refund payment: ' + whyNot()">
+              <button class="ona-btn ghost" type="button" disabled><iconify name="lucide:undo-2" />Refund payment</button>
+            </span>
+            <p class="muted small">{{ whyNot() }}</p>
+          }
+        </div>
+      } @else if (d.status === 'paid' && d.refundPendingAmount > 0) {
+        <p class="muted small">Everything left is already waiting for {{ provider() }}. It shows above once {{ provider() }} confirms it; the payment stays Paid until then.</p>
+      }
+    </div>
+  } @else if (loading()) {
+    <p class="muted" role="status">Loading the payment…</p>
+  }
+</p-drawer>
+
+@if (purchase(); as p) {
+  <ona-refund-dialog [(visible)]="refundOpen" [weddingId]="detail()!.product!.weddingId" [weddingName]="weddingName()" [purchase]="p" (requested)="refundRequested($event)" />
+}

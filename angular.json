@@ -72,11 +72,6 @@
               {
                 "glob": "**/*",
                 "input": "public"
-              },
-              {
-                "glob": "icons.json",
-                "input": "node_modules/@iconify-json/lucide",
-                "output": "assets/icons"
               }
             ],
             "styles": [
@@ -112,7 +107,11 @@
               ],
               "outputHashing": "all",
               "aot": true,
-              "optimization": true,
+              "optimization": {
+                "scripts": true,
+                "styles": { "minify": true, "inlineCritical": false },
+                "fonts": false
+              },
               "sourceMap": false
             },
             "staging": {
@@ -136,7 +135,11 @@
               ],
               "outputHashing": "all",
               "aot": true,
-              "optimization": true,
+              "optimization": {
+                "scripts": true,
+                "styles": { "minify": true, "inlineCritical": false },
+                "fonts": false
+              },
               "sourceMap": true
             },
             "local": {

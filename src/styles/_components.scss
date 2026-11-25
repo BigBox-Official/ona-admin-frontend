@@ -79,3 +79,82 @@
   .auth-card > router-outlet { display: none; }
   .auth-card > :not(router-outlet) { display: grid; gap: 16px; }
 }
+
+// Tables, filters, tabs and the other pieces every list and detail screen shares (from the prototype).
+@layer app {
+  .ona-badge.blue { background: var(--s-blue-t); color: var(--s-blue); }
+  .ona-badge.grey { background: var(--s-grey-t); color: var(--s-grey); }
+  .ona-badge.plum { background: var(--s-plum-t); color: var(--s-plum); }
+  .ona-badge.admin { background: var(--accent-tint); color: var(--accent-text); }
+  .ona-badge.admin::before { border-radius: 2px; transform: rotate(45deg); width: 6px; height: 6px; }
+  .ona-badge.plain::before { display: none; }
+  .ona-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--sunken); border-radius: 6px; padding: 2px 7px; }
+
+  .ona-select { height: 38px; border-radius: 10px; border: 1px solid var(--field-border); background: var(--field); color: var(--text); padding: 0 12px; }
+  textarea.ona-input { height: auto; min-height: 84px; padding: 10px 12px; resize: vertical; }
+
+  .ona-filters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .ona-search { position: relative; flex: 1; min-width: 260px; max-width: 420px; }
+  .ona-search input { padding-left: 38px; }
+  .ona-search iconify { position: absolute; left: 12px; top: 10px; color: var(--muted); pointer-events: none; }
+  .ona-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--sunken); gap: 2px; }
+  .ona-seg button { border: 0; background: none; color: var(--muted); font-weight: 600; font-size: 13px; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  .ona-seg button[aria-pressed="true"] { background: var(--seg-on); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+  .ona-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ona-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer; }
+  .ona-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+  .ona-chip .n { font-size: 11px; color: var(--muted); }
+
+  .ona-tablewrap { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow-x: auto; } /* relative: visually-hidden labels inside a scrolling table must stay inside it, or they widen the page */
+  .ona-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ona-table th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 11px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; background: var(--surface); }
+  .ona-table td { padding: 11px 14px; border-top: 1px solid var(--line); vertical-align: middle; }
+  .ona-table tbody tr:first-child td { border-top: 0; }
+  .ona-table tr.click { cursor: pointer; }
+  .ona-table tr.click:hover td { background: var(--row-hover); }
+  .ona-table .right { text-align: right; }
+  .ona-who { display: flex; align-items: center; gap: 10px; min-width: 200px; }
+  .ona-who a { color: var(--text); text-decoration: none; font-weight: 700; }
+  .ona-who a:hover { text-decoration: underline; }
+  .ona-who small { display: block; color: var(--muted); font-size: 12px; }
+  .ona-av { width: 32px; height: 32px; border-radius: 50%; background: var(--sunken); display: grid; place-items: center; font-weight: 700; font-size: 12px; flex: none; color: var(--muted); }
+  .ona-mono { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-tint); color: var(--accent-text); display: grid; place-items: center; font: italic 400 12px var(--f-display); flex: none; }
+  .ona-tfoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  .ona-prov { display: inline-flex; gap: 4px; }
+  .ona-prov span { font-size: 11px; font-weight: 700; border: 1px solid var(--line-strong); border-radius: 6px; padding: 1px 6px; color: var(--muted); }
+  .ona-empty { padding: 28px; text-align: center; display: grid; gap: 4px; }
+
+  .ona-crumbs { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .ona-crumbs a { color: var(--muted); text-decoration: none; }
+  .ona-crumbs a:hover { color: var(--text); text-decoration: underline; }
+  .ona-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 20px 0; overflow-x: auto; }
+  .ona-tabs button { border: 0; background: none; padding: 10px 14px; font-weight: 700; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
+  .ona-tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+  .ona-kv { display: grid; grid-template-columns: 160px 1fr; gap: 10px 16px; margin: 0; }
+  .ona-kv dt { color: var(--muted); font-size: 13px; }
+  .ona-kv dd { margin: 0; font-weight: 600; }
+  .ona-reason { border-left: 3px solid var(--s-blue); background: var(--s-blue-t); border-radius: 0 10px 10px 0; padding: 12px 14px; display: grid; gap: 4px; }
+  .ona-reason b { color: var(--s-blue); }
+  .ona-grid { display: grid; gap: 16px; }
+  .ona-two { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; }
+  .ona-code { font: 500 12px ui-monospace, Menlo, monospace; }
+  @media (max-width: 1024px) { .ona-two { grid-template-columns: 1fr; } }
+}
+
+// Switches, radio cards and the money field (Music library, Keepsake prices).
+@layer app {
+  .ona-switch { position: relative; width: 40px; height: 24px; border-radius: 12px; border: 0; background: var(--switch-off); cursor: pointer; flex: none; padding: 0; }
+  .ona-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: transform .15s; }
+  .ona-switch[aria-checked="true"] { background: var(--s-ok); }
+  .ona-switch[aria-checked="true"]::after { transform: translateX(16px); }
+  .ona-switch[disabled] { opacity: .5; cursor: not-allowed; }
+
+  .ona-radios { display: grid; gap: 10px; }
+  .ona-radio { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+  .ona-radio input { margin-top: 3px; accent-color: var(--accent); }
+  .ona-radio > span { display: grid; gap: 8px; flex: 1; }
+  .ona-money { display: flex; align-items: center; gap: 6px; max-width: 220px; }
+  .ona-money .sym { font-weight: 700; color: var(--muted); }
+  .ona-iconbtn { border: 0; background: none; padding: 8px; border-radius: 10px; color: var(--muted); cursor: pointer; display: inline-flex; }
+  .ona-iconbtn:hover { background: var(--sunken); color: var(--text); }
+}

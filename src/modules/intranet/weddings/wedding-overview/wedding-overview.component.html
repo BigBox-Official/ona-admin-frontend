@@ -1,0 +1,115 @@
+@let w = wedding();
+<div class="ona-grid">
+  @if (w.status === 'suspended') {
+    <div class="ona-reason">
+      <b>Suspended {{ ago(w.suspendedAt) }}</b>
+      <span>{{ w.suspendedReason }}</span>
+      <span class="muted small">Guest links answer 404 and replies are refused. Hosts and helpers can still read and export; changes are refused. Pending helper invites don’t work. The couple sees a “paused by Ona” banner, never this reason.</span>
+    </div>
+  }
+  @if (w.status === 'offline') {
+    <div class="ona-note"><iconify name="lucide:info" /><span>Offline: the owner deleted their account and no co-host could take over. It comes back if they restore their account within 30 days.</span></div>
+  }
+
+  <p class="cap">Events</p>
+  @if (w.invitations.length) {
+    <div class="events">
+      @for (i of w.invitations; track i.id) {
+        @let r = i.replies;
+        @let s = shares(i);
+        <section class="ona-card ona-grid ev" [attr.aria-label]="eventName(i)">
+          <div class="head">
+            <div>
+              <h2>{{ eventName(i) }}</h2>
+              <span class="muted">{{ i.noDateYet ? 'No date yet' : day(i.date) }} · {{ i.timezone }}</span>
+            </div>
+            <span class="ona-badge" [class]="eventState(i).tone">{{ eventState(i).label }}</span>
+          </div>
+
+          @if (guestsDeleted()) {
+            <span class="muted">Guests deleted. Summary below.</span>
+          } @else {
+            <div>
+              <div class="bar" role="img" [attr.aria-label]="r.attending + ' coming, ' + r.declined + ' can’t come, ' + r.awaiting + ' awaiting of ' + r.invited + ' parties'">
+                <i [style.width.%]="s.attending" style="background: var(--s-ok)"></i>
+                <i [style.width.%]="s.declined" style="background: var(--s-plum)"></i>
+                <i [style.width.%]="s.awaiting" style="background: var(--s-warn)"></i>
+              </div>
+              <div class="legend">
+                <span><i style="background: var(--s-ok)"></i>Coming {{ r.attending }}</span>
+                <span><i style="background: var(--s-plum)"></i>Can’t {{ r.declined }}</span>
+                <span><i style="background: var(--s-warn)"></i>Awaiting {{ r.awaiting }}</span>
+                <span>of {{ r.invited }} parties</span>
+              </div>
+            </div>
+          }
+
+          <div class="urlrow">
+            <span>{{ i.url }}</span>
+            <button class="iconbtn" type="button" aria-label="Copy open link" (click)="copyLink(i.url)"><iconify name="lucide:copy" /></button>
+            <a class="iconbtn" [href]="i.url" target="_blank" rel="noopener" aria-label="Open the invitation"><iconify name="lucide:external-link" /></a>
+          </div>
+
+          <dl class="ona-kv narrow">
+            <dt>Access</dt>
+            <dd>@if (i.access === 'code') { Code to open · <span class="ona-code">{{ i.accessCode }}</span> } @else { Anyone with the link }</dd>
+            @if (i.capacity) { <dt>Capacity</dt><dd class="num">{{ i.capacity }}</dd> }
+            <dt>Published</dt><dd>{{ i.publishedAt ? date(i.publishedAt) : 'Not yet' }}</dd>
+          </dl>
+        </section>
+      }
+    </div>
+  } @else {
+    <div class="ona-card muted">No events yet.</div>
+  }
+
+  @if (summary(); as s) {
+    <section class="ona-card ona-grid" aria-labelledby="purge-h">
+      <p class="cap" id="purge-h">What the retention purge kept</p>
+      <div class="ona-tablewrap flat">
+        <table class="ona-table">
+          <thead><tr><th class="first">Event</th><th class="right">Parties invited</th><th class="right">Came</th><th class="right">Couldn’t</th><th class="right">Adults</th><th class="right">Children</th></tr></thead>
+          <tbody>
+            @for (e of s.events; track e.invitationId) {
+              <tr>
+                <td class="first"><b>{{ e.label }}</b></td>
+                <td class="right num">{{ e.partiesInvited }}</td><td class="right num">{{ e.partiesAttending }}</td><td class="right num">{{ e.partiesDeclined }}</td>
+                <td class="right num">{{ e.adults }}</td><td class="right num">{{ e.children }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (s.topSongs.length) {
+        <span class="muted">Top songs: @for (song of s.topSongs; track song.title; let last = $last) {{{ song.title }}@if (song.artist) { ({{ song.artist }}) } ×{{ song.requests }}@if (!last) { · }}</span>
+      }
+    </section>
+  }
+
+  <div class="ona-two">
+    <section class="ona-card" aria-labelledby="settings-h">
+      <p class="cap" id="settings-h">Settings</p>
+      <dl class="ona-kv">
+        <dt>Link name</dt>
+        <dd>ona.app/{{ w.slug }}@if (w.previousSlugs.length) { <br><span class="muted soft">Was {{ w.previousSlugs.join(', ') }} (still redirects)</span> }</dd>
+        <dt>Currency</dt><dd>{{ w.currency }}</dd>
+        <dt>Time zone</dt><dd>{{ w.timezone }}</dd>
+        <dt>Guest data</dt>
+        <dd>{{ retention(w.retention) }}@if (w.purgeAt) { · on {{ purgeOn(w.purgeAt) }} } @else if (guestsDeleted()) { · done }</dd>
+        <dt>Last changed</dt><dd>{{ ago(w.updatedAt) }}</dd>
+      </dl>
+    </section>
+    <section class="ona-card" aria-labelledby="counts-h">
+      <p class="cap" id="counts-h">Counts</p>
+      <dl class="ona-kv">
+        <dt>Parties</dt>
+        <dd class="num">{{ w.counts.parties | number }}@if (w.counts.removedParties) { <span class="muted soft"> + {{ w.counts.removedParties }} removed in 30 days</span> }</dd>
+        <dt>People</dt><dd class="num">{{ w.counts.people | number }}</dd>
+        <dt>Open links</dt><dd class="num">{{ w.counts.openLinks }}</dd>
+        <dt>Created</dt><dd>{{ date(w.createdAt) }}</dd>
+        <dt>Owner</dt>
+        <dd>@if (w.owner?.userId; as ownerId) { <a [routerLink]="['/accounts', ownerId]">{{ w.owner?.name || 'Owner' }}</a> } @else { — }</dd>
+      </dl>
+    </section>
+  </div>
+</div>

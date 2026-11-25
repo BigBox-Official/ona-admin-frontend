@@ -1,0 +1,82 @@
+<nav class="ona-crumbs" aria-label="Breadcrumb">
+  <a routerLink="/accounts">Accounts</a>
+  <iconify name="lucide:chevron-right" />
+  <span>{{ name() || 'Account' }}</span>
+</nav>
+
+@if (error()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ error() }}</span></div>
+} @else if (user(); as u) {
+  <div class="dhead">
+    <div class="who">
+      <span class="ona-av big" aria-hidden="true">{{ initials() }}</span>
+      <div>
+        <h1>{{ name() }}</h1>
+        <div class="tags">
+          <span class="ona-badge" [class]="status().tone">{{ status().label }}</span>
+          @if (isAdmin()) { <span class="ona-badge admin">Admin</span> }
+          @if (isYou()) { <span class="ona-pill">You</span> }
+          <button class="idcopy" type="button" [attr.aria-label]="'Copy account id ' + u.id" (click)="copyId()">{{ u.id }}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="acts">
+      @for (a of actions(); track a.key) {
+        @if (a.why) {
+          <span class="tip" [pTooltip]="a.why" tooltipPosition="bottom" tabindex="0" [attr.aria-label]="a.label + ': ' + a.why">
+            <button class="ona-btn ghost" type="button" disabled>{{ a.label }}</button>
+          </span>
+        } @else {
+          <button class="ona-btn ghost" [class.danger-ghost]="a.danger" type="button" (click)="begin(a.key)">{{ a.label }}</button>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="ona-tabs" role="tablist" aria-label="Account sections">
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'overview'" (click)="tab.set('overview')">Overview</button>
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'devices'" (click)="tab.set('devices')">Devices <span class="ona-pill num">{{ u.sessions.length }}</span></button>
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'weddings'" (click)="tab.set('weddings')">Weddings <span class="ona-pill num">{{ u.memberships.length }}</span></button>
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'history'" (click)="tab.set('history')">History</button>
+  </div>
+
+  @switch (tab()) {
+    @case ('overview') { <ona-account-overview [user]="u" /> }
+    @case ('devices') { <ona-account-devices [sessions]="u.sessions" [canChange]="!blocked()" (revoke)="begin('revoke', $event)" /> }
+    @case ('weddings') { <ona-account-weddings [memberships]="u.memberships" /> }
+    @case ('history') { <ona-audit-history [userId]="u.id" /> }
+  }
+} @else if (loading()) {
+  <p class="muted" role="status">Loading the account…</p>
+}
+
+@if (config(); as c) {
+  <ona-confirm-dialog [(visible)]="dialogOpen" [title]="c.title" [sub]="c.sub ?? ''" [effects]="c.effects" [operation]="c.operation"
+                      [confirmLabel]="c.confirmLabel" [danger]="!!c.danger" [noCancel]="!!c.noCancel" [busy]="busy()" [error]="actionError()"
+                      [canConfirm]="canConfirm()" (confirmed)="confirm()">
+    @if (c.note) { <p class="note">{{ c.note }}</p> }
+
+    @if (action() === 'suspend') {
+      <div class="ona-field">
+        <label for="suspend-reason">Reason <span class="muted soft">(admins only)</span></label>
+        <textarea class="ona-input" id="suspend-reason" maxlength="500" [formControl]="reason"
+                  placeholder="What happened, and a support ticket number if there is one"></textarea>
+        <span class="hint">At least 10 characters. Shown to other admins on this account and in the audit log.</span>
+      </div>
+    }
+    @if (action() === 'unsuspend' && user()?.suspendedReason; as why) {
+      <div class="ona-reason"><b>Suspended for</b><span>{{ why }}</span></div>
+    }
+    @if (action() === 'delete') {
+      @if (!preview() && !actionError()) { <p class="muted note" role="status">Checking what happens to their weddings…</p> }
+      <div class="ona-field">
+        <label for="delete-confirm">Type DELETE to confirm</label>
+        <input class="ona-input" id="delete-confirm" [formControl]="typed" autocomplete="off" autocapitalize="characters">
+      </div>
+    }
+  </ona-confirm-dialog>
+}
+
+<ona-temp-password-dialog [visible]="tempOpen()" (visibleChange)="setTempOpen($event)" [name]="name()"
+                          [signInWith]="user()?.email ?? user()?.phone ?? ''" [password]="temp()" />

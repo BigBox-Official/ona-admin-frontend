@@ -1,0 +1,28 @@
+@if (memberships().length) {
+  <div class="ona-tablewrap">
+    <table class="ona-table">
+      <thead><tr><th>Wedding</th><th>Role</th><th>Wedding status</th><th>Joined</th><th>Removed</th></tr></thead>
+      <tbody>
+        @for (m of memberships(); track m.memberId) {
+          <tr class="click" (click)="open(m.weddingId)">
+            <td>
+              <span class="ona-who">
+                <span class="ona-mono" aria-hidden="true">{{ monogram(m) }}</span>
+                <span>
+                  <a [routerLink]="['/weddings', m.weddingId]" (click)="$event.stopPropagation()">{{ m.nameA }} &amp; {{ m.nameB }}</a>
+                  <small>ona.app/{{ m.slug }}</small>
+                </span>
+              </span>
+            </td>
+            <td>{{ role(m.role) }}</td>
+            <td><span class="ona-badge" [class]="statusOf(m.weddingStatus).tone">{{ statusOf(m.weddingStatus).label }}</span></td>
+            <td>{{ date(m.joinedAt) }}</td>
+            <td>{{ m.removedAt ? date(m.removedAt) : '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <div class="ona-card muted">Not part of any wedding.</div>
+}

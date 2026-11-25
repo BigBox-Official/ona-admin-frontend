@@ -1,0 +1,28 @@
+<ona-dialog [(visible)]="visible" [title]="title()" [sub]="sub()" [dismissable]="!busy()">
+  @if (lines().length) {
+    <div>
+      <p class="cap">What happens</p>
+      <ul>
+        @for (line of lines(); track $index) {
+          <li>@for (part of line; track $index) {@if (part.bold) {<b>{{ part.text }}</b>} @else {{{ part.text }}}}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  <ng-content />
+
+  @if (operation()) {
+    <p class="muted log">Logged as <code>{{ operation() }}</code> with your name.</p>
+  }
+  <p class="ona-err" role="alert">{{ error() }}</p>
+
+  <div dialog-footer class="ona-dialog-actions">
+    @if (!noCancel()) {
+      <button class="ona-btn ghost" type="button" [disabled]="busy()" (click)="visible.set(false)">Cancel</button>
+    }
+    <button class="ona-btn" type="button" [class.danger]="danger()" [disabled]="!canConfirm() || busy()" (click)="confirmed.emit()">
+      {{ busy() ? 'Working…' : confirmLabel() }}
+    </button>
+  </div>
+</ona-dialog>

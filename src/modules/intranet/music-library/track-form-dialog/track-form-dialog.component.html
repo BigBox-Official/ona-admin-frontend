@@ -1,0 +1,19 @@
+<ona-confirm-dialog [(visible)]="visible" [title]="track() ? 'Edit ' + track()!.title : 'Add a track'"
+                    [operation]="track() ? 'music.updated' : 'music.created'" [confirmLabel]="track() ? 'Save' : 'Add track'"
+                    [busy]="busy()" [error]="error()" (confirmed)="submit()">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="pair">
+      <div class="ona-field"><label for="track-title">Title</label><input class="ona-input" id="track-title" formControlName="title" autocomplete="off"></div>
+      <div class="ona-field"><label for="track-version">Version</label><input class="ona-input" id="track-version" formControlName="version" autocomplete="off"><span class="hint">Optional, e.g. “Kora and strings”</span></div>
+    </div>
+    <div class="pair">
+      <div class="ona-field"><label for="track-length">Length in seconds</label><input class="ona-input" id="track-length" type="number" min="1" inputmode="numeric" formControlName="durationSec"></div>
+      <div class="ona-field"><label for="track-order">Order</label><input class="ona-input" id="track-order" type="number" min="1" inputmode="numeric" formControlName="order"><span class="hint">Lower comes first in the picker</span></div>
+    </div>
+    <div class="ona-field"><label for="track-license">Licence</label><input class="ona-input" id="track-license" formControlName="license" autocomplete="off"><span class="hint">Who licensed it and on what terms</span></div>
+    <div class="ona-field"><label for="track-sample">Sample link</label><input class="ona-input" id="track-sample" type="url" formControlName="sampleUrl" placeholder="https://cdn.ona.app/music/…" autocomplete="off"><span class="hint">A short clip for the picker</span></div>
+    <div class="ona-field"><label for="track-opus">Opus file</label><input class="ona-input" id="track-opus" type="url" formControlName="opusUrl" placeholder="https://cdn.ona.app/music/…" autocomplete="off"></div>
+    <div class="ona-field"><label for="track-aac">AAC file</label><input class="ona-input" id="track-aac" type="url" formControlName="aacUrl" placeholder="https://cdn.ona.app/music/…" autocomplete="off"></div>
+    <button type="submit" class="sr" tabindex="-1">Save</button>
+  </form>
+</ona-confirm-dialog>

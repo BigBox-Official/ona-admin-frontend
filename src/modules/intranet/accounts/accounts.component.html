@@ -1,2 +1,72 @@
-<ona-page-head title="Accounts" sub="Everyone with an Ona account." />
-<p class="empty">Built in milestone 3.</p>
+<ona-page-head title="Accounts" [sub]="total() === undefined ? 'Couples, helpers and admins' : (total() | number) + ' accounts · couples, helpers and admins'" />
+
+<div class="ona-filters">
+  <div class="ona-search">
+    <iconify name="lucide:search" />
+    <label class="sr" for="accounts-search">Search accounts</label>
+    <input class="ona-input" id="accounts-search" type="search" [formControl]="searchBox" autocomplete="off"
+           placeholder="Name, email, phone (any format) or id">
+  </div>
+  <div class="ona-seg" role="group" aria-label="Role">
+    @for (r of roles; track r.label) {
+      <button type="button" [attr.aria-pressed]="roleFilter() === r.key" (click)="setFilter({ role: r.key ?? null })">{{ r.label }}</button>
+    }
+  </div>
+  <div class="ona-chips" role="group" aria-label="Status">
+    @for (s of statuses(); track s.label) {
+      <button class="ona-chip" type="button" [attr.aria-pressed]="statusFilter() === s.key" (click)="setFilter({ status: s.key ?? null })">
+        {{ s.label }} @if (s.count !== null) { <span class="n num">{{ s.count | number }}</span> }
+      </button>
+    }
+  </div>
+</div>
+
+@if (error()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ error() }}</span></div>
+} @else {
+  <div class="ona-tablewrap" [attr.aria-busy]="loading()">
+    <table class="ona-table">
+      <thead>
+        <tr><th>Account</th><th>Phone</th><th>Sign-in</th><th>Role</th><th>Status</th><th class="right">Weddings</th><th>Last seen</th><th>Joined</th></tr>
+      </thead>
+      <tbody>
+        @for (u of items(); track u.id) {
+          <tr class="click" (click)="open(u.id)">
+            <td>
+              <span class="ona-who">
+                <span class="ona-av" aria-hidden="true">{{ initials(u.name) }}</span>
+                <span>
+                  <a [routerLink]="['/accounts', u.id]" (click)="$event.stopPropagation()">{{ name(u) }}</a>
+                  <small>{{ u.email || (u.status === 'purged' ? 'Details wiped ' + date(u.purgedAt) : 'No email') }}</small>
+                </span>
+              </span>
+            </td>
+            <td class="num">{{ phone(u.phone) || '—' }}</td>
+            <td>
+              @if (u.providers.length) {
+                <span class="ona-prov">@for (p of u.providers; track p) { <span>{{ providerLabel(p) }}</span> }</span>
+              } @else { <span class="muted">—</span> }
+            </td>
+            <td>@if (u.role === 'ADMIN') { <span class="ona-badge admin">Admin</span> } @else { <span class="muted">User</span> }</td>
+            <td><span class="ona-badge" [class]="statusOf(u.status).tone">{{ statusOf(u.status).label }}</span></td>
+            <td class="right num">{{ u.weddings }}</td>
+            <td>{{ lastSeen(u.lastSeenAt) }}</td>
+            <td>{{ date(u.createdAt) }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8">
+              @if (loading()) {
+                <div class="ona-empty" role="status"><span class="muted">Loading accounts…</span></div>
+              } @else {
+                <div class="ona-empty"><b>No accounts match</b><span class="muted">Search covers names, emails, phone numbers however they’re typed, and exact ids.</span></div>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <ona-pager [page]="pageNo()" [size]="limit()" [total]="pagination()?.total ?? 0" [shown]="items().length" [loading]="loading()"
+               (pageChange)="setPage($event)" (sizeChange)="setSize($event)" />
+  </div>
+}

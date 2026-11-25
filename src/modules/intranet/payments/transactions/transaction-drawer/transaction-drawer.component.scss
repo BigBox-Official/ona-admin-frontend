@@ -1,0 +1,10 @@
+.body { display: grid; gap: 16px; align-content: start; }
+.narrow { grid-template-columns: 130px 1fr; }
+.ref { font-family: ui-monospace, Menlo, monospace; font-size: 12px; word-break: break-all; }
+.cap { margin-bottom: 6px; }
+.small { font-size: 12px; }
+.refund { display: grid; gap: 8px; justify-items: start; }
+.tip { display: inline-flex; }
+.refunds { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.refunds li { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.refunds b { font-variant-numeric: tabular-nums; }

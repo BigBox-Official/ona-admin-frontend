@@ -1,0 +1,113 @@
+@if (deleted()) {
+  <section class="ona-card gate">
+    <h2>Guests were deleted</h2>
+    <p class="muted">The retention purge ran{{ deletedOn() ? ' on ' + date(deletedOn()) : '' }}. Nothing personal is left; the summary is on Overview.</p>
+  </section>
+} @else if (!opened()) {
+  <section class="ona-card gate" aria-labelledby="gate-h">
+    <span class="ona-badge warn plain"><iconify name="lucide:lock" />Logged</span>
+    <h2 id="gate-h">Viewing the guest list is logged</h2>
+    <p class="muted">Opening it records your name, this wedding and how many parties it holds, like a host’s export. Each search is logged again, as “searched”, never the term. Guests’ personal links are never shown.</p>
+    <p>Open it only for a support case or an abuse report.</p>
+    <button class="ona-btn" type="button" (click)="show()">Show the guest list</button>
+  </section>
+} @else {
+  <div class="ona-note blue logged" role="status">
+    <iconify name="lucide:lock" />
+    <span>This view is logged: <b>{{ admin() }} · {{ weddingName() }} · {{ total() }} {{ total() === 1 ? 'party' : 'parties' }}</b>. Personal and edit links are hidden.</span>
+  </div>
+
+  <div class="ona-filters">
+    <div class="ona-search">
+      <iconify name="lucide:search" />
+      <label class="sr" for="guest-search">Search guests</label>
+      <input class="ona-input" id="guest-search" type="search" [formControl]="searchBox" autocomplete="off" placeholder="Any name in the party, phone, email">
+    </div>
+    <label class="ona-check"><input #removed type="checkbox" [checked]="includeRemoved()" (change)="toggleRemoved(removed.checked)"> Include removed in the last 30 days</label>
+  </div>
+
+  @if (error()) {
+    <div class="ona-note" role="alert">
+      <iconify name="lucide:triangle-alert" /><span>{{ error() }}</span>
+    </div>
+  } @else {
+    <div class="ona-tablewrap" [attr.aria-busy]="loading()">
+      <table class="ona-table">
+        <thead><tr><th>Party</th><th>Contact</th><th>Side</th><th>Seats</th><th>Replies</th><th>Added</th><th><span class="sr">Details</span></th></tr></thead>
+        <tbody>
+          @for (p of parties(); track p.id) {
+            @let open = expanded().has(p.id);
+            <tr class="click" (click)="toggle(p.id)">
+              <td>
+                <span class="ona-who">
+                  <span class="ona-av" aria-hidden="true">{{ initials(p.members[0]?.name || p.name) }}</span>
+                  <span>
+                    <b>{{ p.name }}</b>
+                    <small>{{ p.members.length }} named@if (p.deletedAt) { · <span class="removed">removed {{ ago(p.deletedAt) }}</span> }</small>
+                  </span>
+                </span>
+              </td>
+              <td><span class="num">{{ phone(p.phone) || '—' }}</span>@if (p.email) { <br><span class="muted">{{ p.email }}</span> }</td>
+              <td>{{ side(p.side) }}</td>
+              <td class="num">{{ p.members.length }}/{{ 1 + p.allowance }}</td>
+              <td>
+                <div class="replies">
+                  @for (r of p.invitations; track r.invitationId) {
+                    <span class="reply"><span class="muted ev">{{ eventLabel(r.invitationId) }}</span><span class="ona-badge" [class]="reply(r).tone">{{ reply(r).label }}</span></span>
+                  }
+                </div>
+              </td>
+              <td>{{ source(p.source) }}<br><span class="muted">{{ date(p.createdAt) }}</span></td>
+              <td class="right">
+                <button class="chev" type="button" [attr.aria-expanded]="open" [attr.aria-label]="'Details for ' + p.name"
+                        (click)="$event.stopPropagation(); toggle(p.id)">
+                  <iconify [name]="open ? 'lucide:chevron-down' : 'lucide:chevron-right'" />
+                </button>
+              </td>
+            </tr>
+            @if (open) {
+              <tr class="expand">
+                <td colspan="7">
+                  <div class="detail">
+                    <div class="members">
+                      <p class="cap">People</p>
+                      @for (m of p.members; track m.id) {
+                        <div>
+                          <b>{{ m.name }}</b><span class="muted">{{ m.type === 'child' ? 'Child' : 'Adult' }}</span>
+                          @if (m.diet.length) { <span class="ona-pill">{{ diets(m.diet, m.dietNote) }}</span> }
+                          @if (m.note) { <span class="muted">“{{ m.note }}”</span> }
+                        </div>
+                      }
+                    </div>
+                    <div class="members">
+                      <p class="cap">Per event</p>
+                      @for (r of p.invitations; track r.invitationId) {
+                        <div>
+                          <b>{{ eventLabel(r.invitationId) }}</b>
+                          <span class="muted">{{ r.sentAt ? 'Sent ' + ago(r.sentAt) : 'Not sent' }} · {{ r.firstOpenedAt ? 'opened ' + ago(r.firstOpenedAt) : 'not opened yet' }}@if (r.repliedAt) { · replied {{ ago(r.repliedAt) }} }</span>
+                        </div>
+                        @if (songText(r.song)) { <div><span class="muted">Song</span> {{ songText(r.song) }}</div> }
+                        @if (r.message) { <div><span class="muted">Note</span> <i>“{{ r.message }}”</i></div> }
+                      }
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            }
+          } @empty {
+            <tr>
+              <td colspan="7">
+                <div class="ona-empty" role="status">
+                  @if (loading()) { <span class="muted">Loading the guest list…</span> }
+                  @else { <b>No parties match</b><span class="muted">Search any name in the party, a phone number in any format, or an email.</span> }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <ona-pager [page]="page()" [size]="size()" [total]="total()" [shown]="parties().length" [loading]="loading()"
+                 (pageChange)="goTo($event)" (sizeChange)="resize($event)" />
+    </div>
+  }
+}

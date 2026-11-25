@@ -1,6 +1,7 @@
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { NETWORK_MONITOR_CONFIG, NetworkMonitorConfig } from 'ngx-network-monitor';
 import { SECURE_STORAGE_CONFIG, StorageConfig } from 'ngx-secure-storage';
 import { providePrimeNG } from 'primeng/config';
 
@@ -21,6 +22,11 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptorsFromDi()),
     { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptorService, multi: true },
     provideApiConfiguration(environment.apiBaseURL),
+    {
+      // "Slow" is a connection that can't really work (2g, or a ping over 3 s). The library's defaults also flag 3g and 1.8 s,
+      // which put a banner on a perfectly usable dev server or office wifi.
+      provide: NETWORK_MONITOR_CONFIG, useValue: { latencyThreshold: 3000, slowConnectionTypes: ['2g', 'slow-2g'] } as NetworkMonitorConfig,
+    },
     {
       provide: SECURE_STORAGE_CONFIG, useValue: {
         encryptionKey: environment.localStoreEncryptionKey,

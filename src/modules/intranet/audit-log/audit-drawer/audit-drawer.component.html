@@ -1,0 +1,19 @@
+<p-drawer onaDrawerFocus [visible]="!!entry()" (visibleChange)="onVisible($event)" position="right" [modal]="true" [dismissible]="true" [showCloseIcon]="true"
+          styleClass="ona-drawer" [style]="{ width: 'min(460px, 100%)' }" [header]="title()" ariaCloseLabel="Close">
+  @if (entry(); as e) {
+    <div class="body">
+      <dl class="ona-kv narrow">
+        <dt>When</dt><dd>{{ when() }}</dd>
+        <dt>Who</dt>
+        <dd>@if (e.actorUserId) { <a [routerLink]="['/accounts', e.actorUserId]" (click)="closed.emit()">{{ e.actorName }}</a> } @else { Ona (scheduled job) }</dd>
+        @if (e.weddingId) { <dt>Wedding</dt><dd><a [routerLink]="['/weddings', e.weddingId]" (click)="closed.emit()">{{ e.weddingNames }}</a></dd> }
+        <dt>Action</dt><dd><code>{{ e.action }}</code>@if (e.operation) { · <code>{{ e.operation }}</code> }</dd>
+      </dl>
+      @if (sentence()) { <p class="sentence">{{ sentence() }}</p> }
+      <div>
+        <p class="cap">Raw <code>meta</code></p>
+        <pre class="meta-json">{{ raw() }}</pre>
+      </div>
+    </div>
+  }
+</p-drawer>

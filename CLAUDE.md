@@ -10,10 +10,10 @@ Owner: Niel, a senior frontend engineer (Angular, React, React Native) with a UX
 ## What is and isn't in this repo
 - **In:** everything an Ona admin does:
   - Ona Admin sign-in (password, required authenticator code, recovery codes, first sign-in in three steps) and the Security panel
-  - Home (needs attention, replies, platform totals) and global search
+  - Home (needs attention, replies, platform totals, revenue per currency) and global search
   - Accounts (list, detail, admin access, password and two-step resets, suspend, sign out, delete)
   - Weddings (list, detail, hosts and helpers, the gated guest list, keepsakes, suspend)
-  - Music library, Keepsakes (prices and jobs), Audit log
+  - Music library, Keepsakes (prices and jobs), Payments (which provider takes each currency, and the transaction history), Audit log
 - **Not in:**
   - the **API** (`../ona-api`): every rule is enforced there; the portal only mirrors it
   - the **couple app** (`../ona-app`, Expo) and the couple web app (Angular, a later repo)
@@ -38,10 +38,11 @@ Owner: Niel, a senior frontend engineer (Angular, React, React Native) with a UX
 - **Icons:** Lucide (the same set as the couple app and the prototype). Bundled, never fetched at runtime.
 - **Storage:** `ngx-secure-storage` for the refresh token, the theme, the browser's `deviceId` and the page to return to. Its encryption is obfuscation, not protection: the key ships in the bundle.
 - **Network:** `ngx-network-monitor` shows the offline indicator.
+- **Deploying:** `deploy/` holds the security headers (CSP and the rest), the single-page fallback and an nginx example, host-neutral; `deploy/README.md` says what is still to decide (host, the portal's address and the API's CORS list).
 
 ## Invariants (never break these)
 1. **Admins never see credentials.** Never display or store guests' personal or edit links, helper invite links, or tokens. A temporary password is shown once, in its dialog, and gone when it closes. The authenticator key and QR exist only during set-up; recovery codes only until they're saved. Never `console.log` any of them.
-2. **The guest list is gated and logged.** Never fetch `/admin/weddings/:id/parties` until the admin presses **Show the guest list**, never prefetch it, never keep it in storage, and say "This view is logged" above it. Each page loaded is an audit entry.
+2. **The guest list is gated and logged.** Never fetch `/admin/weddings/:id/parties` until the admin presses **Show the guest list** (that request sends `opened=true`), never prefetch it, never keep it in storage, and say "This view is logged" above it. The API logs one entry per look (with the total and filters), plus one per search; pages already shown are kept in memory so going back doesn't ask again.
 3. **Show the API's error `message` as is.** It's written for the admin. Never show raw codes or stack traces.
 4. **API rules show as disabled buttons with a tooltip saying why** (your own account, another admin, purged, inactive), so an admin never presses something that will fail.
 5. **Every change confirms with what will happen** and ends "Logged as `operation` with your name." Reasons are required where the API takes one (10 characters or more).
@@ -56,7 +57,7 @@ Owner: Niel, a senior frontend engineer (Angular, React, React Native) with a UX
 - Follow `AGENTS.md`: standalone components (no `standalone: true`), `input()`/`output()`, `inject()`, signals and `computed()`, OnPush, reactive forms, native control flow, `class`/`style` bindings.
 - Keep the template's shape: `src/modules/` for screens (`authentication/` for sign-in, `intranet/<feature>/` for signed-in screens), `src/shared/` for layouts, shared components, guards, interceptors and services, `src/utils/` for constants, stores and helpers. Route files (`*.routes.ts`) with lazy `loadComponent` / `loadChildren`, not NgModules.
 - Components call the generated SDK services (`AdminService`, `AdminSignInService`, …) directly, where the request is first needed, and never `HttpClient`. No wrapper service that only forwards to the SDK: write a service only to hold state or logic several components share (`AuthenticationService`, `SignInFlowService`, `AdminStatsService`). Name an injected service after its class without `Service` (`private readonly signInFlow = inject(SignInFlowService)`), except `auth` for `AuthenticationService` and `storage` for `SecureStorageService`. Generated SDK services end in `Api`: `adminApi`, `adminSignInApi`, `accountApi`.
-- Lists use the API's cursors: **Showing N of total** with **Load 25 more**, not infinite scroll.
+- Lists use **numbered pages** (`?page=&limit=`, shared `ona-pager`): "Showing 26–50 of 312", Previous, the numbers, Next and a **Rows per page** dropdown (25, 50, 100). The main lists keep `page` and `size` in the address; the History tabs and the guest list keep them in the component. Not infinite scroll, not Load more.
 - Copy comes from DESIGN.md §19.19 and the prototype word for word. If a string isn't there, write it in the same voice (plain, says what happens) and flag it.
 - Don't add a dependency without saying why. Don't overdo it: no abstraction before the second use.
 
@@ -67,5 +68,7 @@ npm start                 # ng serve on http://localhost:4200
 npm run build:local | build:staging | build:prod
 npm test
 npm run api:types         # regenerate src/api/sdk from a running ona-api (added in milestone 0)
+npm run icons             # rewrite public/assets/icons/icons.json from the icons the source uses (run after using a new one)
+node scripts/serve-with-csp.mjs <build> 4300 <api origin>   # serve a build under the production Content-Security-Policy
 ```
 - The API must be running (`../ona-api`: `npm run start:dev`). The first admin is made there: `npm run admin:set-password -- <email or phone>` prints a temporary password.

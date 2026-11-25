@@ -1,2 +1,56 @@
-<ona-page-head title="Music library" sub="The songs couples can pick for their invitations." />
-<p class="empty">Built in milestone 5.</p>
+<ona-page-head title="Music library" [sub]="'The tracks couples can pick. ' + on() + ' on, ' + off() + ' off.'">
+  <button class="ona-btn" type="button" (click)="add()"><iconify name="lucide:plus" />Add track</button>
+</ona-page-head>
+
+<div class="ona-note lead"><iconify name="lucide:info" /><span>No uploads here: transcode first (Opus and AAC at about 96 kbps, plus a short sample), put the files on the CDN, then add the track with their links.</span></div>
+
+@if (error()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ error() }} <button class="ona-link" type="button" (click)="load()">Try again</button></span></div>
+} @else {
+  <div class="ona-tablewrap" [attr.aria-busy]="loading()">
+    <table class="ona-table">
+      <thead><tr><th class="right">Order</th><th>Track</th><th>Length</th><th>Licence</th><th class="right">In use</th><th>In the picker</th><th><span class="sr">Actions</span></th></tr></thead>
+      <tbody>
+        @for (t of sorted(); track t.id) {
+          <tr>
+            <td class="right num muted">{{ t.position + 1 }}</td>
+            <td>
+              <span class="ona-who">
+                <button class="ona-iconbtn" type="button" [attr.aria-label]="(playing() === t.id ? 'Stop the sample of ' : 'Play a sample of ') + t.title" (click)="play(t)">
+                  <iconify [name]="playing() === t.id ? 'lucide:square' : 'lucide:play'" />
+                </button>
+                <span><b>{{ t.title }}</b><small>{{ t.version || 'Original' }}</small></span>
+              </span>
+            </td>
+            <td class="num">{{ length(t.durationSec) }}</td>
+            <td>{{ t.license }}</td>
+            <td class="right num">@if (t.invitationCount) { {{ t.invitationCount | number }} invitation{{ t.invitationCount === 1 ? '' : 's' }} } @else { <span class="muted">Not used</span> }</td>
+            <td><button class="ona-switch" type="button" role="switch" [attr.aria-checked]="t.active" [attr.aria-label]="t.title + ' in the picker'" (click)="toggle(t)"></button></td>
+            <td class="right">
+              <div class="row-actions">
+                <button class="ona-btn ghost sm" type="button" (click)="edit(t)">Edit</button>
+                @if (t.invitationCount) {
+                  <span class="tip" pTooltip="In use: turn it off instead" tooltipPosition="left" tabindex="0" aria-label="Delete: in use, turn it off instead">
+                    <button class="ona-btn ghost sm" type="button" disabled>Delete</button>
+                  </span>
+                } @else {
+                  <button class="ona-btn ghost sm danger-ghost" type="button" (click)="askDelete(t)">Delete</button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7"><div class="ona-empty">@if (loading()) { <span class="muted" role="status">Loading the music library…</span> } @else { <b>No tracks yet</b><span class="muted">Add the first one with its three links.</span> }</div></td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+<p class="muted foot">Turning a track off hides it from the picker; invitations already using it keep it, and published invitations keep a copy of its details, so guests never lose their music.</p>
+
+<ona-track-form-dialog [(visible)]="formOpen" [track]="editing()" [nextPosition]="nextPosition()" (saved)="load()" />
+
+<ona-confirm-dialog [(visible)]="deleteOpen" [title]="'Delete ' + (deleting()?.title ?? 'this track') + '?'" operation="music.deleted"
+                    confirmLabel="Delete track" [danger]="true" [busy]="busy()" [error]="actionError()" (confirmed)="confirmDelete()">
+  <p class="plain">No invitation uses it, so it can go. The files on the CDN aren’t touched; remove them separately.</p>
+</ona-confirm-dialog>

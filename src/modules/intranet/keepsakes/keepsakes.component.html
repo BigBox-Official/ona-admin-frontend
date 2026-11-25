@@ -1,2 +1,17 @@
-<ona-page-head title="Keepsakes" sub="Prices and keepsake jobs." />
-<p class="empty">Built in milestone 6.</p>
+<ona-page-head title="Keepsakes"
+  [sub]="current() === 'jobs' ? 'Guest book PDFs across every wedding, newest first. Files are never downloadable here: they hold guests’ names.' : 'What each guest book design costs, per currency. Couples see these prices in the app.'">
+  @if (current() === 'prices') {
+    <button class="ona-btn" type="button" (click)="adding.set(true)"><iconify name="lucide:plus" />Add a currency</button>
+  }
+</ona-page-head>
+
+<div class="ona-tabs" role="tablist" aria-label="Keepsakes">
+  <button type="button" role="tab" [attr.aria-selected]="current() === 'prices'" (click)="go('prices')">Prices</button>
+  <button type="button" role="tab" [attr.aria-selected]="current() === 'jobs'" (click)="go('jobs')">Jobs</button>
+</div>
+
+@if (current() === 'jobs') {
+  <ona-keepsake-jobs [status]="status()" [page]="page()" [size]="size()" />
+} @else {
+  <ona-keepsake-prices [(adding)]="adding" />
+}

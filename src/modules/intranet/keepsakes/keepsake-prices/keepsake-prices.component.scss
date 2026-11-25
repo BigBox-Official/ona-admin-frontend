@@ -1,0 +1,7 @@
+.small { font-size: 12px; }
+.notes { margin-top: 16px; }
+.prices td { vertical-align: middle; }
+.pricecell { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: 600 15px var(--f-body); font-variant-numeric: tabular-nums; cursor: pointer; }
+.pricecell:hover { border-color: var(--line-strong); }
+.pricecell.off { color: var(--muted); font-weight: 500; border-style: dashed; }
+.pen { color: var(--muted); font-size: 14px; }

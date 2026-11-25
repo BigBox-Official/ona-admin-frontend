@@ -1,0 +1,14 @@
+.gate { display: grid; gap: 14px; justify-items: start; max-width: 620px; }
+.gate p { margin: 0; }
+.logged { margin-bottom: 12px; }
+.removed { color: var(--s-warn); }
+.replies { display: grid; gap: 4px; }
+.reply { display: flex; gap: 8px; align-items: center; }
+.reply .ev { min-width: 90px; }
+.chev { border: 0; background: none; padding: 6px; border-radius: 8px; color: var(--muted); cursor: pointer; display: inline-flex; }
+.chev:hover { background: var(--sunken); color: var(--text); }
+.expand td { background: var(--row-hover); }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.members { display: grid; gap: 6px; align-content: start; }
+.members div { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+@media (max-width: 1024px) { .detail { grid-template-columns: 1fr; } }

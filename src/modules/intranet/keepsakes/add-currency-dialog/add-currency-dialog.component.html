@@ -1,0 +1,21 @@
+<ona-confirm-dialog [(visible)]="visible" title="Add a currency" sub="Weddings set to it pay in it instead of USD." operation="keepsake_price.set"
+                    confirmLabel="Add currency" [busy]="busy()" [error]="error()" (confirmed)="submit()">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="ona-field">
+      <label for="add-currency">Currency</label>
+      <select class="ona-select" id="add-currency" formControlName="currency">
+        @for (c of options(); track c) { <option [value]="c">{{ c }}</option> }
+      </select>
+    </div>
+    <div class="trio">
+      @for (d of designs; track d.key) {
+        <div class="ona-field">
+          <label [for]="'add-' + d.key">{{ d.label }}</label>
+          <input class="ona-input num" [id]="'add-' + d.key" [formControlName]="d.key" inputmode="decimal" [placeholder]="d.key === 'classic' ? '0 (free)' : 'Not for sale'">
+        </div>
+      }
+    </div>
+    <p class="muted small">Leave a design empty to not sell it there. Classic left empty is free.</p>
+    <button type="submit" class="sr" tabindex="-1">Add currency</button>
+  </form>
+</ona-confirm-dialog>
