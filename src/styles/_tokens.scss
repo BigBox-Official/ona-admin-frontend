@@ -1,0 +1,44 @@
+// The couple app's semantic tokens, light and dark (DESIGN §19.3, §19.12), copied from the prototype's :root
+// (docs/reference/ona-admin.html). Dark is [data-ui="dark"] on <html>, and "system" follows the OS.
+// They move into @ona/tokens later.
+
+@mixin dark-tokens {
+  --bg: #17130F; --surface: #221D18; --sunken: #2B241E; --field: #1D1914; --field-border: #8C7D69;
+  --text: #F3ECE2; --muted: #B8AB9B; --line: #3A3229; --line-strong: #4E4438; --on-strong: #17130F;
+  --accent: #E2805A; --accent-text: #F2A986; --accent-tint: #3E271B; --accent-soft: #2E1E16; --gold: #E3B65C;
+  --side: #0F0C0A; --side-text: #E9DFCC; --side-muted: #9C907F; --side-hover: #1E1915; --side-current: #2B241E;
+  --s-ok: #86C995; --s-ok-t: #1F3326; --s-warn: #E4B65E; --s-warn-t: #3A2E15; --s-plum: #D9AAC4; --s-plum-t: #3A2833;
+  --s-blue: #A5BAF2; --s-blue-t: #1F2A45; --s-grey: #B8AB9B; --s-grey-t: #2E2822;
+  --danger: #9A4421; --row-hover: #272119; --scrim: rgba(0, 0, 0, .6);
+  --shadow: 0 18px 44px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .3);
+  --seg-on: #4A4036; --switch-off: #7A6C5C;
+  color-scheme: dark;
+}
+
+@layer app {
+  :root {
+    --bg: #F7F1E6; --surface: #FFFFFF; --sunken: #EFE7D9; --field: #FFFFFF; --field-border: #998872;
+    --text: #1F1B16; --muted: #6E6358; --line: #E3D7C3; --line-strong: #CDBDA3; --on-strong: #FFFFFF;
+    --accent: #B4532A; --accent-text: #9A4421; --accent-tint: #F6E6DC; --accent-soft: #FBF1EA; --gold: #D9A441;
+    --side: #1F1B16; --side-text: #E9DFCC; --side-muted: #A99C8B; --side-hover: #2E2822; --side-current: #3A322A;
+    --s-ok: #2F6B3F; --s-ok-t: #E3EFE2; --s-warn: #8A5A00; --s-warn-t: #F7EBD0; --s-plum: #6E4A5E; --s-plum-t: #F0E5EB;
+    --s-blue: #2E4A8C; --s-blue-t: #E4E9F5; --s-grey: #6E6358; --s-grey-t: #F1ECE3;
+    --danger: #9A4421; --row-hover: #FBF7F0; --scrim: rgba(31, 27, 22, .45);
+    --shadow: 0 18px 44px rgba(31, 27, 22, .18), 0 2px 6px rgba(31, 27, 22, .08);
+    --seg-on: var(--surface); --switch-off: #D8CDBB;
+    --f-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+    --f-body: 'Manrope Variable', 'Manrope', system-ui, -apple-system, sans-serif;
+    --r: 14px;
+    color-scheme: light;
+
+    // Bootstrap's own variables follow the tokens, so its modals and toasts match.
+    --bs-body-bg: var(--bg); --bs-body-color: var(--text); --bs-body-font-family: var(--f-body);
+    --bs-border-color: var(--line); --bs-emphasis-color: var(--text);
+  }
+
+  :root[data-ui="dark"] { @include dark-tokens; }
+
+  @media (prefers-color-scheme: dark) {
+    :root[data-ui="system"] { @include dark-tokens; }
+  }
+}

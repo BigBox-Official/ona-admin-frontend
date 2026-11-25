@@ -1,0 +1,10 @@
+:host { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1200; width: min(560px, calc(100vw - 32px)); pointer-events: none; }
+.toasts { display: grid; gap: 8px; justify-items: center; }
+.toast-card { pointer-events: auto; display: flex; gap: 14px; align-items: center; max-width: 100%; background: var(--text); color: var(--on-strong); padding: 12px 16px; border-radius: 12px; box-shadow: var(--shadow); font-weight: 600; font-size: 13px; animation: fade .15s; }
+.toast-card[data-type="DANGER"] { box-shadow: inset 4px 0 0 var(--accent), var(--shadow); }
+.toast-card[data-type="WARNING"] { box-shadow: inset 4px 0 0 var(--gold), var(--shadow); }
+.body { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+button { background: none; border: 0; color: var(--gold); font-weight: 700; cursor: pointer; border-radius: 6px; padding: 2px 4px; }
+.x { color: inherit; opacity: .7; padding: 4px; display: inline-flex; }
+.x:hover { opacity: 1; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }

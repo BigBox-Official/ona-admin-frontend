@@ -1,0 +1,17 @@
+{
+  "$schema": "../node_modules/ng-openapi-gen/ng-openapi-gen-schema.json",
+  "input": "openapi/merged-openapi-swagger.json",
+  "output": "src/sdk/ona-api",
+  "ignoreUnusedModels": false,
+  "enumStyle": "upper",
+  "module": true,
+  "typeStyle": "interface",
+  "services": true,
+  "indexFile": true,
+  "exportAsTypes": true,
+  "promises": false,
+  "skipJsonSuffix": true,
+  "excludeTags": [
+    "Internal Auth", "Internal ETL", "Health"
+  ]
+}

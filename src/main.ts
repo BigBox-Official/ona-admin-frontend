@@ -1,6 +1,8 @@
+/// <reference types="@angular/localize" />
+
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
-import { App } from './app/app';
+import { AppComponent } from './app/app.component';
 
-bootstrapApplication(App, appConfig)
-  .catch((err) => console.error(err));
+// Icons load in the background (see iconography.js) and fill in when they arrive; the app never waits for them.
+bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));

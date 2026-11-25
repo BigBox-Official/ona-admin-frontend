@@ -1,0 +1,14 @@
+<div class="toasts" role="status" aria-live="polite">
+  @for (toast of toastr.toasts(); track toast) {
+    <div class="toast-card" [attr.data-type]="toast.type ?? 'INFO'">
+      <div class="body">
+        @if (toast.title) { <b>{{ toast.title }}</b> }
+        @if (toast.message) { <span>{{ toast.message }}</span> }
+      </div>
+      @if (toast.action) {
+        <button type="button" class="act" (click)="act(toast)">{{ toast.action.label }}</button>
+      }
+      <button type="button" class="x" aria-label="Dismiss" (click)="close(toast)"><iconify name="lucide:x" [size]="16" /></button>
+    </div>
+  }
+</div>

@@ -1,0 +1,21 @@
+<div class="bg-white rounded rounded-4 overflow-hidden">
+  <div class="content pb-4">
+    <svg class="success-icon" width="71" height="71" viewBox="0 0 71 71" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="35.2853" cy="35.2853" r="35.2853" fill="currentColor" fill-opacity="0.12"/>
+      <path d="M35.2761 14.4111C23.7742 14.4111 14.4015 23.7839 14.4015 35.2858C14.4015 46.7877 23.7742 56.1604 35.2761 56.1604C46.7781 56.1604 56.1508 46.7877 56.1508 35.2858C56.1508 23.7839 46.7781 14.4111 35.2761 14.4111ZM45.2542 30.4846L33.4183 42.3205C33.1261 42.6128 32.7294 42.7798 32.3119 42.7798C31.8945 42.7798 31.4978 42.6128 31.2056 42.3205L25.2981 36.413C24.6927 35.8077 24.6927 34.8057 25.2981 34.2003C25.9034 33.5949 26.9054 33.5949 27.5108 34.2003L32.3119 39.0015L43.0415 28.2719C43.6469 27.6665 44.6489 27.6665 45.2542 28.2719C45.8596 28.8773 45.8596 29.8584 45.2542 30.4846Z" fill="currentColor"/>
+    </svg>
+
+    <div class="fw-bold fs-18 mb-3">{{title}}</div>
+
+    <div class="fs-15">
+      <ng-content></ng-content>
+      @if (!!props?.content) {
+        <div [innerHTML]="props?.content"></div>
+      }
+    </div>
+  </div>
+
+  <div class="footer-btn" role="button" (click)="props?.onSuccess()">
+    Continue
+  </div>
+</div>

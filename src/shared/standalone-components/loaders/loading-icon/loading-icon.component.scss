@@ -1,0 +1,3 @@
+:host { display: inline-flex; color: var(--muted); }
+.spin { animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

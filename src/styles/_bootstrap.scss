@@ -1,0 +1,7 @@
+@use 'sass:meta';
+
+@layer bootstrap {
+  @include meta.load-css('bootstrap/dist/css/bootstrap.min.css');
+  // Bootstrap-lib-extension v1.0.4 (Niel's own), vendored from jsdelivr (sha384 checked) so nothing loads from a CDN.
+  @include meta.load-css('vendor/custom-bootstrap-lib');
+}

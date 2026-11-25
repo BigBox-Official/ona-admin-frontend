@@ -1,0 +1,12 @@
+<button class="ona-link" type="button" style="justify-self: start" (click)="back()">← Back</button>
+<div><h1 class="ona-auth-h1">Two-step sign-in</h1></div>
+<p class="ona-lede">Open your authenticator app and enter the 6-digit code for <b>Ona Admin</b>.</p>
+<form class="ona-stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="ona-field">
+    <label for="two-step-code">Code</label>
+    <input class="ona-input otp" id="two-step-code" onaDigits formControlName="code" placeholder="••••••" (completed)="submit()">
+  </div>
+  <p class="ona-err" role="alert">{{ error() }}</p>
+  <button class="ona-btn big" type="submit" [disabled]="busy()">{{ busy() ? 'Checking…' : 'Continue' }}</button>
+</form>
+<p class="ona-foot">No access to your app? <a class="ona-link" routerLink="/auth/recovery">Use a recovery code</a>. Lost both? Ask another admin to reset your two-step sign-in.</p>

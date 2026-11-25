@@ -1,0 +1,23 @@
+<div class="bg-white border-top border-success border-5 rounded rounded-3 overflow-hidden">
+    <div class="content py-4">
+      <div class="fw-bold fs-18 mb-3">{{title || 'Confirm Action'}}</div>
+
+      <div class="fs-15">
+        <ng-content></ng-content>
+        @if (!!props?.content) {
+          <div [innerHTML]="props?.content"></div>
+        }
+      </div>
+    </div>
+
+    @if (props?.actions?.length) {
+      <div class="d-flex align-items-center justify-content-center gap-2 pb-4 px-4 flex-wrap" >
+        @for (a of props.actions; track $index) {
+          <button
+            [class]="'btn px-4 fs-14 ' + (a?.buttonClass ? a.buttonClass : 'btn-primary')"
+            (click)="a.action();"
+          >{{a.label}}</button>
+        }
+      </div>
+    }
+  </div>

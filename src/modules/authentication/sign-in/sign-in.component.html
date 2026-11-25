@@ -1,0 +1,30 @@
+@if (banner === 'signed-out') {
+  <div class="ona-note blue" role="status"><iconify name="lucide:info" /><span>You're signed out.</span></div>
+}
+@if (banner === 'expired') {
+  <div class="ona-note blue" role="status"><iconify name="lucide:info" /><span>Your session ended. Sign in again to go back to where you were.</span></div>
+}
+@if (notice()) {
+  <div class="ona-note blue" role="status"><iconify name="lucide:info" /><span>{{ notice() }}</span></div>
+}
+@if (locked()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:lock" /><span>{{ lockMessage() }}</span></div>
+}
+
+<div><h1 class="ona-auth-h1">Sign in</h1></div>
+
+<form class="ona-stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="ona-field">
+    <label for="sign-in-identifier">Email or phone number</label>
+    <input #identifierBox class="ona-input big" id="sign-in-identifier" type="text" formControlName="identifier"
+           inputmode="email" autocomplete="username" spellcheck="false" autocapitalize="off">
+  </div>
+  <ona-password-field fieldId="sign-in-password" label="Password" autocomplete="current-password" [big]="true"
+                      [control]="form.controls.password" />
+  <p class="ona-err" role="alert">{{ error() }}</p>
+  <button class="ona-btn big" type="submit" [disabled]="locked() || busy()">
+    @if (locked()) { {{ lockLabel() }} } @else if (busy()) { Signing in… } @else { Sign in }
+  </button>
+</form>
+
+<p class="ona-foot">Forgot your password? Ask another admin to reset it. There's no sign-up: an admin gives your account access.</p>

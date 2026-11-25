@@ -1,0 +1,13 @@
+<span class="ona-steps-mini">Step 3 of 3</span>
+<div><h1 class="ona-auth-h1">Save your recovery codes</h1></div>
+<p class="ona-lede">If you lose your phone, each of these lets you sign in once. They're shown <b>only now</b>.</p>
+<div class="ona-codes">
+  @for (code of codes(); track code) { <code>{{ code }}</code> }
+</div>
+<div class="row">
+  <button class="ona-btn ghost sm" type="button" (click)="copyAll()"><iconify name="lucide:copy" />Copy all</button>
+  <button class="ona-btn ghost sm" type="button" (click)="download()"><iconify name="lucide:download" />Download .txt</button>
+</div>
+<p class="ona-lede" style="font-size: 13px">Keep them in your password manager or somewhere offline. Not in email or chat.</p>
+<label class="ona-check"><input #ok type="checkbox" (change)="saved.set(ok.checked)"> I've saved my recovery codes</label>
+<button class="ona-btn big" type="button" [disabled]="!saved()" (click)="finish()">Continue to Ona Admin</button>

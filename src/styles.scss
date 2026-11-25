@@ -1,1 +1,6 @@
-/* You can add global styles to this file, and also import other style files */
+// Global styles. Fonts (Fraunces and Manrope, self-hosted from npm) are added in angular.json.
+@use 'styles/layers';
+@use 'styles/bootstrap';
+@use 'styles/tokens';
+@use 'styles/base';
+@use 'styles/components';

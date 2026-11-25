@@ -1,0 +1,12 @@
+<a class="ona-link" routerLink="/auth/two-step" style="justify-self: start">← Use my app instead</a>
+<div><h1 class="ona-auth-h1">Use a recovery code</h1></div>
+<p class="ona-lede">Enter one of the recovery codes you saved when you set up two-step sign-in. Each one works once.</p>
+<form class="ona-stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="ona-field">
+    <label for="recovery-code">Recovery code</label>
+    <input class="ona-input big mono" id="recovery-code" formControlName="code" autocomplete="off" spellcheck="false"
+           autocapitalize="characters" placeholder="XXXXX-XXXXX">
+  </div>
+  <p class="ona-err" role="alert">{{ error() }}</p>
+  <button class="ona-btn big" type="submit" [disabled]="busy()">{{ busy() ? 'Checking…' : 'Continue' }}</button>
+</form>

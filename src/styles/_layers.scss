@@ -1,0 +1,4 @@
+// Order matters: later layers win over earlier ones whatever their specificity.
+// Bootstrap (kept for ng-bootstrap's modals and toasts and a few utilities) < PrimeNG < Ona's tokens and base.
+// Component styles are unlayered, so they win over all three.
+@layer bootstrap, primeng, app;

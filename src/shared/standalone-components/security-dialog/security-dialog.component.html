@@ -1,0 +1,104 @@
+<ona-dialog [(visible)]="visible" [title]="title()" [sub]="sub()" [dismissable]="view() !== 'codes-shown'">
+  <!-- Tells the browser's password manager whose password this is, so it doesn't fill the saved login into the search box. -->
+  <input class="sr" type="text" autocomplete="username" readonly tabindex="-1" aria-hidden="true" [value]="username()">
+  @switch (view()) {
+    @case ('overview') {
+      @if (security(); as s) {
+        <div class="ona-card panel">
+          <div class="line"><b>Password</b><span class="muted">Changed {{ passwordChanged() }}</span></div>
+          <button class="ona-btn ghost sm" type="button" (click)="go('password')">Change password</button>
+        </div>
+        <div class="ona-card panel">
+          <div class="line"><b>Two-step sign-in</b><span class="ona-badge ok">On</span></div>
+          <span class="muted">Authenticator app since {{ twoStepSince() }} · <b class="strong">{{ s.recoveryCodesLeft }} of 10</b> recovery codes left</span>
+          <div class="actions">
+            <button class="ona-btn ghost sm" type="button" (click)="go('codes')">Get new recovery codes</button>
+            <button class="ona-btn ghost sm" type="button" (click)="go('move')">Move to a new phone</button>
+          </div>
+        </div>
+        <p class="muted small">Lost your phone and your codes? Ask another admin to reset your two-step sign-in.</p>
+      } @else if (error()) {
+        <p class="ona-err" role="alert">{{ error() }}</p>
+      } @else {
+        <p class="muted">Loading…</p>
+      }
+    }
+
+    @case ('password') {
+      <ona-password-field fieldId="sec-current" label="Current password" autocomplete="current-password" [control]="currentPassword" />
+      <ona-password-field fieldId="sec-new" label="New password" autocomplete="new-password" [control]="newPassword">
+        <ona-password-rules [rules]="rules()" />
+      </ona-password-field>
+      <ona-password-field fieldId="sec-new-again" label="Type it again" autocomplete="new-password" [control]="newPasswordAgain" />
+      <p class="muted small">Your other Ona Admin sessions are signed out. This one stays signed in.</p>
+      <p class="ona-err" role="alert">{{ error() }}</p>
+    }
+
+    @case ('codes') {
+      <ona-password-field fieldId="sec-codes-password" label="Password" autocomplete="current-password" [control]="currentPassword" />
+      <div class="ona-field">
+        <label for="sec-codes-code">Code from your app</label>
+        <input class="ona-input otp" id="sec-codes-code" onaDigits [formControl]="code" placeholder="••••••">
+      </div>
+      <p class="ona-err" role="alert">{{ error() }}</p>
+    }
+
+    @case ('codes-shown') {
+      <div class="ona-codes">
+        @for (c of newCodes(); track c) { <code>{{ c }}</code> }
+      </div>
+      <div class="actions">
+        <button class="ona-btn ghost sm" type="button" (click)="copyCodes()"><iconify name="lucide:copy" />Copy all</button>
+      </div>
+    }
+
+    @case ('move') {
+      @if (newPhone(); as phone) {
+        <div class="ona-qrwrap">
+          <ona-qr-code [value]="phone.otpauthUri" />
+          <div>
+            <span class="cap">Or enter this key</span>
+            <code class="ona-key">{{ groupedKey() }}</code>
+            <button class="ona-link" type="button" style="justify-self: start" (click)="copyKey()">Copy key</button>
+          </div>
+        </div>
+        <div class="ona-field">
+          <label for="sec-move-code">Code from the new phone</label>
+          <input class="ona-input otp" id="sec-move-code" onaDigits [formControl]="code" placeholder="••••••" (completed)="confirmMoving()">
+        </div>
+        <p class="muted small">Your old phone's codes stop working once this is confirmed.</p>
+      } @else {
+        <ona-password-field fieldId="sec-move-password" label="Password" autocomplete="current-password" [control]="currentPassword" />
+        <p class="muted small">We'll show a new key to scan on your new phone. Your old phone keeps working until you confirm.</p>
+      }
+      <p class="ona-err" role="alert">{{ error() }}</p>
+    }
+  }
+
+  <div dialog-footer class="ona-dialog-actions">
+    @switch (view()) {
+      @case ('overview') {
+        <button class="ona-btn" type="button" (click)="close()">Close</button>
+      }
+      @case ('password') {
+        <button class="ona-btn ghost" type="button" (click)="close()">Cancel</button>
+        <button class="ona-btn" type="button" [disabled]="busy()" (click)="changePassword()">Change password</button>
+      }
+      @case ('codes') {
+        <button class="ona-btn ghost" type="button" (click)="close()">Cancel</button>
+        <button class="ona-btn" type="button" [disabled]="busy()" (click)="getNewCodes()">Show new codes</button>
+      }
+      @case ('codes-shown') {
+        <button class="ona-btn" type="button" (click)="savedCodes()">I've saved them</button>
+      }
+      @case ('move') {
+        <button class="ona-btn ghost" type="button" (click)="close()">Cancel</button>
+        @if (newPhone()) {
+          <button class="ona-btn" type="button" [disabled]="busy()" (click)="confirmMoving()">Switch to this phone</button>
+        } @else {
+          <button class="ona-btn" type="button" [disabled]="busy()" (click)="startMoving()">Show the key to scan</button>
+        }
+      }
+    }
+  </div>
+</ona-dialog>

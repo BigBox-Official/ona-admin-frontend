@@ -1,0 +1,83 @@
+<ona-page-head title="Home" [sub]="stats() ? 'Platform totals, counted live · updated ' + updated() : 'Platform totals, counted live'">
+  <button class="ona-btn ghost" type="button" [disabled]="loading()" (click)="refresh()">
+    <iconify name="lucide:refresh-cw" />{{ loading() ? 'Refreshing…' : 'Refresh' }}
+  </button>
+</ona-page-head>
+
+<div class="ona-note blue narrow-note"><iconify name="lucide:info" /><span>The admin portal is built for a desktop. It works here, but wide tables scroll sideways.</span></div>
+
+@if (error()) {
+  <div class="ona-note" role="alert">
+    <iconify name="lucide:triangle-alert" />
+    <span>{{ error() }} <button class="ona-link" type="button" (click)="refresh()">Try again</button></span>
+  </div>
+}
+
+@if (stats(); as s) {
+  <div class="two">
+    <section class="ona-card" aria-labelledby="attn-h">
+      <p class="cap" id="attn-h" style="margin-bottom: 6px">Needs attention</p>
+      <div class="attn">
+        <a routerLink="/accounts" [queryParams]="{ status: 'suspended' }">
+          <span class="dotlabel" style="background: var(--s-blue)"></span>
+          <span><b>Suspended accounts</b><br><span class="muted">Can't sign in. Review the reason; lift when resolved.</span></span>
+          <span class="n num">{{ s.users.suspended | number }}</span>
+        </a>
+        <a routerLink="/weddings" [queryParams]="{ status: 'suspended' }">
+          <span class="dotlabel" style="background: var(--s-blue)"></span>
+          <span><b>Suspended weddings</b><br><span class="muted">Guest links answer 404; hosts can read and export.</span></span>
+          <span class="n num">{{ s.weddings.suspended | number }}</span>
+        </a>
+        <a routerLink="/weddings" [queryParams]="{ status: 'offline' }">
+          <span class="dotlabel" style="background: var(--s-warn)"></span>
+          <span><b>Offline weddings</b><br><span class="muted">Owner deleted their account with no co-host. Back if they restore it.</span></span>
+          <span class="n num">{{ s.weddings.offline | number }}</span>
+        </a>
+        <a routerLink="/keepsakes" [queryParams]="{ status: 'failed' }">
+          <span class="dotlabel" style="background: var(--s-plum)"></span>
+          <span><b>Keepsakes that failed</b><br><span class="muted">In the last 30 days. Couples see “Try again”.</span></span>
+          <span class="n num">{{ s.keepsakes.failedLast30Days | number }}</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="ona-card" aria-labelledby="replies-h">
+      <p class="cap" id="replies-h" style="margin-bottom: 12px">Replies across the platform</p>
+      <div class="big"><span class="v num">{{ s.guests.repliesLast7Days | number }}</span></div>
+      <span class="muted">replies in the last 7 days</span>
+      <div class="bar" role="img" style="margin-top: 14px"
+           [attr.aria-label]="(replies().coming | number) + ' coming, ' + (replies().declined | number) + ' can’t come'">
+        <i [style.width.%]="replies().comingPct" style="background: var(--s-ok)"></i>
+        <i [style.width.%]="replies().declinedPct" style="background: var(--s-plum)"></i>
+      </div>
+      <div class="legend">
+        <span><i style="background: var(--s-ok)"></i>Coming {{ replies().coming | number }}</span>
+        <span><i style="background: var(--s-plum)"></i>Can't come {{ replies().declined | number }}</span>
+        <span>Party replies, counted per event</span>
+      </div>
+    </section>
+  </div>
+
+  <section class="sect" aria-labelledby="acc-h">
+    <p class="cap" id="acc-h">Accounts</p>
+    <div class="stats">
+      <a class="ona-card stat" routerLink="/accounts"><span class="v num">{{ s.users.total | number }}</span><span class="l">Accounts</span><span class="d"><b>+{{ s.users.newLast7Days | number }}</b> this week · +{{ s.users.newLast30Days | number }} in 30 days</span></a>
+      <a class="ona-card stat" routerLink="/accounts"><span class="v num">{{ s.users.seenLast30Days | number }}</span><span class="l">Seen in 30 days</span><span class="d">{{ seenPct() }}% of active accounts</span></a>
+      <a class="ona-card stat" routerLink="/accounts" [queryParams]="{ status: 'deleted' }"><span class="v num">{{ s.users.deleted | number }}</span><span class="l">Deleted, restorable</span><span class="d">{{ s.users.purged | number }} purged after 30 days</span></a>
+      <a class="ona-card stat" routerLink="/accounts" [queryParams]="{ role: 'ADMIN' }"><span class="v num">{{ s.users.admins | number }}</span><span class="l">Admins</span><span class="d">Every admin can do everything</span></a>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="wed-h">
+    <p class="cap" id="wed-h">Weddings and guests</p>
+    <div class="stats">
+      <a class="ona-card stat" routerLink="/weddings"><span class="v num">{{ s.weddings.total | number }}</span><span class="l">Weddings</span><span class="d"><b>+{{ s.weddings.newLast7Days | number }}</b> this week · +{{ s.weddings.newLast30Days | number }} in 30 days</span></a>
+      <a class="ona-card stat" routerLink="/weddings"><span class="v num">{{ s.invitations.live | number }}</span><span class="l">Live invitations</span><span class="d">{{ s.invitations.draft | number }} still drafts</span></a>
+      <a class="ona-card stat" routerLink="/weddings"><span class="v num">{{ s.guests.parties | number }}</span><span class="l">Parties</span><span class="d">{{ s.guests.people | number }} people</span></a>
+      <a class="ona-card stat" routerLink="/weddings"><span class="v num">{{ s.weddings.guestsDeleted | number }}</span><span class="l">Guests deleted</span><span class="d">Weddings past their retention date</span></a>
+      <a class="ona-card stat" routerLink="/keepsakes"><span class="v num">{{ s.keepsakes.last30Days | number }}</span><span class="l">Keepsakes made</span><span class="d">In 30 days · {{ s.keepsakes.failedLast30Days | number }} failed</span></a>
+    </div>
+  </section>
+} @else if (!error()) {
+  <p class="muted" role="status">Loading the platform numbers…</p>
+}

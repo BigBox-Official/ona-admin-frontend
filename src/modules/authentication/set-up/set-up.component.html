@@ -1,0 +1,32 @@
+<span class="ona-steps-mini">Step 2 of 3</span>
+<div><h1 class="ona-auth-h1">Set up two-step sign-in</h1></div>
+<p class="ona-lede">Every admin signs in with a password <b>and</b> a code from an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password or similar).</p>
+
+@if (loadError()) {
+  <p class="ona-err" role="alert">{{ loadError() }}</p>
+  <button class="ona-btn ghost" type="button" (click)="load()">Try again</button>
+} @else if (setup(); as s) {
+  <ol class="steps">
+    <li>
+      <span>Scan this with your app.</span>
+      <div class="ona-qrwrap">
+        <ona-qr-code [value]="s.otpauthUri" />
+        <div>
+          <span class="cap">Or enter this key</span>
+          <code class="ona-key">{{ groupedKey() }}</code>
+          <button class="ona-link" type="button" style="justify-self: start" (click)="copyKey()">Copy key</button>
+        </div>
+      </div>
+    </li>
+    <li>
+      <span id="set-up-code-label">Enter the 6-digit code it shows.</span>
+      <form class="ona-stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <input class="ona-input otp" onaDigits formControlName="code" placeholder="••••••" aria-labelledby="set-up-code-label" (completed)="submit()">
+        <p class="ona-err" role="alert">{{ error() }}</p>
+        <button class="ona-btn big" type="submit" [disabled]="busy()">{{ busy() ? 'Turning on…' : 'Turn on two-step sign-in' }}</button>
+      </form>
+    </li>
+  </ol>
+} @else {
+  <p class="ona-lede">Getting your set-up key…</p>
+}

@@ -1,0 +1,16 @@
+:host { display: block; }
+.app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+.main { min-width: 0; display: flex; flex-direction: column; }
+.view { padding: 28px 32px 64px; max-width: 1440px; width: 100%; outline: none; }
+
+.skip { position: absolute; left: 12px; top: -48px; z-index: 100; background: var(--text); color: var(--on-strong); padding: 8px 14px; border-radius: 8px; font-weight: 700; text-decoration: none; }
+.skip:focus { top: 12px; }
+
+@media (max-width: 1024px) {
+  .app { grid-template-columns: 72px 1fr; }
+  .view { padding-left: 20px; padding-right: 20px; }
+}
+@media (max-width: 640px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .view { padding: 20px 16px 48px; }
+}

@@ -1,0 +1,50 @@
+<header class="topbar">
+  <div class="gsearch" role="search">
+    <iconify name="lucide:search" class="mag" />
+    <label class="sr" for="global-search">Search accounts and weddings</label>
+    <input #search id="global-search" type="search" autocomplete="off" role="combobox" aria-autocomplete="list"
+           aria-controls="global-search-results" [attr.aria-expanded]="showPanel()"
+           [attr.aria-activedescendant]="showPanel() && hits().length ? 'gs-hit-' + active() : null"
+           placeholder="Search accounts and weddings: name, email, phone, link name or id"
+           (input)="onInput(search.value)" (focus)="open.set(true)" (keydown)="onSearchKeydown($event)">
+    <kbd aria-hidden="true">/</kbd>
+
+    @if (showPanel()) {
+      <div class="gres" id="global-search-results" role="listbox" aria-label="Search results">
+        @if (accounts().length) {
+          <h4 role="presentation">Accounts</h4>
+          @for (hit of accounts(); track hit.id; let i = $index) {
+            <a role="option" [id]="'gs-hit-' + i" [class.hi]="active() === i" [attr.aria-selected]="active() === i"
+               [routerLink]="hit.path" (mousedown)="$event.preventDefault()" (click)="clear()" (mouseenter)="active.set(i)">
+              <span class="av" aria-hidden="true">{{ hit.badge }}</span>
+              <span class="txt"><b>{{ hit.title }}</b><span class="sub">{{ hit.detail }}</span></span>
+              <small>{{ statusLabel(hit.status) }}</small>
+            </a>
+          }
+        }
+        @if (weddings().length) {
+          <h4 role="presentation">Weddings</h4>
+          @for (hit of weddings(); track hit.id; let j = $index) {
+            <a role="option" [id]="'gs-hit-' + (accounts().length + j)" [class.hi]="active() === accounts().length + j"
+               [attr.aria-selected]="active() === accounts().length + j"
+               [routerLink]="hit.path" (mousedown)="$event.preventDefault()" (click)="clear()" (mouseenter)="active.set(accounts().length + j)">
+              <span class="mono" aria-hidden="true">{{ hit.badge }}</span>
+              <span class="txt"><b>{{ hit.title }}</b><span class="sub">{{ hit.detail }}</span></span>
+              <small>{{ statusLabel(hit.status) }}</small>
+            </a>
+          }
+        }
+        @if (!hits().length) {
+          <div class="empty" role="status">
+            @if (failure()) { {{ failure() }} }
+            @else if (searching()) { Searching… }
+            @else { No accounts or weddings match “{{ term().trim() }}”. Phone numbers work in any format; ids must be exact. }
+          </div>
+        }
+      </div>
+    }
+  </div>
+  @if (envLabel) {
+    <span class="env" title="Which API this portal talks to">{{ envLabel }}</span>
+  }
+</header>

@@ -1,0 +1,10 @@
+:host { display: inline-flex; align-items: center; gap: 10px; font: 400 22px/1 var(--f-display); color: var(--side-text); }
+:host([data-tone="page"]) { color: var(--text); }
+.strip { display: flex; gap: 3px; height: 22px; }
+.strip i { width: 6px; border-radius: 2px; }
+.clay { background: #B4532A; }
+.sand { background: #E9DFCC; }
+:host([data-tone="page"]) .sand { background: var(--text); }
+.gold { background: #D9A441; }
+.word { display: var(--logo-text, inline); }
+.tag { display: var(--logo-text, inline); font: 700 10px/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: #1F1B16; background: var(--gold); padding: 4px 6px; border-radius: 5px; margin-left: 2px; }

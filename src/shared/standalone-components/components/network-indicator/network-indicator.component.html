@@ -1,0 +1,16 @@
+@if (isUnderMaintenance()) {
+  <div class="bar info" role="status">
+    <iconify name="lucide:info" />
+    Ona Admin is unavailable while we update it. Try again in a few minutes.
+  </div>
+} @else if (connection() === 'OFFLINE') {
+  <div class="bar offline" role="alert">
+    <iconify name="lucide:wifi-off" />
+    You're offline. What you see may be out of date, and changes can't be saved.
+  </div>
+} @else if (connection() === 'SLOW') {
+  <div class="bar slow" role="status">
+    <iconify name="lucide:wifi" />
+    Your connection is slow. Things may take longer than usual.
+  </div>
+}

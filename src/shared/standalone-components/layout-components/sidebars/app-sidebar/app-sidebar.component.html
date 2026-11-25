@@ -1,0 +1,48 @@
+<aside class="side" aria-label="Admin navigation">
+  <a class="brand" routerLink="/" aria-label="Ona Admin, home"><app-logo tone="side" /></a>
+
+  <nav class="menu" aria-label="Sections">
+    @for (item of items; track item.path) {
+      <a [routerLink]="item.path" routerLinkActive="current" ariaCurrentWhenActive="page"
+         [routerLinkActiveOptions]="{ exact: item.exact }" [attr.title]="item.label">
+        <iconify [name]="item.icon" />
+        <span class="lbl">{{ item.label }}</span>
+        @if (counts()[item.path]) {
+          <span class="cnt" [attr.aria-label]="counts()[item.path] + ' suspended'">{{ counts()[item.path] }}</span>
+        }
+      </a>
+    }
+  </nav>
+
+  <div class="grow"></div>
+
+  <div class="theme" role="group" aria-label="Appearance">
+    @for (choice of theme.choices; track choice) {
+      <button type="button" [attr.aria-pressed]="theme.choice() === choice" (click)="theme.set(choice)">{{ themeLabels[choice] }}</button>
+    }
+  </div>
+
+  <div class="me">
+    <span class="av" aria-hidden="true">{{ initials() }}</span>
+    <div class="who">
+      <b>{{ name() }}</b>
+      <span><button type="button" class="mylink" (click)="securityOpen.set(true)">Security</button></span>
+    </div>
+    <button type="button" class="sec" aria-label="Security" title="Security" (click)="securityOpen.set(true)">
+      <iconify name="lucide:shield-check" />
+    </button>
+    <button type="button" class="signout" aria-label="Sign out" title="Sign out" (click)="signOutOpen.set(true)">
+      <iconify name="lucide:log-out" />
+    </button>
+  </div>
+</aside>
+
+<ona-security-dialog [(visible)]="securityOpen" />
+
+<ona-dialog [(visible)]="signOutOpen" title="Sign out of Ona Admin?">
+  <p style="margin: 0">You'll need to sign in again to come back. Other devices stay signed in.</p>
+  <div dialog-footer class="ona-dialog-actions">
+    <button class="ona-btn ghost" type="button" (click)="signOutOpen.set(false)">Cancel</button>
+    <button class="ona-btn" type="button" (click)="signOut()">Sign out</button>
+  </div>
+</ona-dialog>

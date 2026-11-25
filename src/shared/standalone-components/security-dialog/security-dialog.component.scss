@@ -1,0 +1,6 @@
+.panel { display: grid; gap: 8px; padding: 14px 16px; }
+.line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.small { margin: 0; font-size: 12px; }
+.strong { color: var(--text); }
+button.sm { justify-self: start; }

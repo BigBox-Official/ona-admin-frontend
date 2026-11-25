@@ -1,0 +1,14 @@
+@switch (state) {
+  @case ('access-removed') {
+    <span class="ona-mark" style="background: var(--s-warn-t); color: var(--s-warn)"><iconify name="lucide:lock" /></span>
+    <div><h1 class="ona-auth-h1">Your admin access was removed</h1></div>
+    <p class="ona-lede">You've been signed out of Ona Admin, and your admin password no longer works. Your Ona account and the app aren't affected.</p>
+    <p class="ona-lede" style="font-size: 14px">If you think this is a mistake, ask another admin.</p>
+  }
+  @case ('suspended') {
+    <span class="ona-mark" style="background: var(--s-blue-t); color: var(--s-blue)"><iconify name="lucide:circle-pause" /></span>
+    <div><h1 class="ona-auth-h1">This account is suspended</h1></div>
+    <p class="ona-lede">It can't sign in to Ona, including the admin portal. If you think this is a mistake, contact another admin.</p>
+  }
+}
+<a class="ona-btn ghost" routerLink="/auth">Back to sign in</a>

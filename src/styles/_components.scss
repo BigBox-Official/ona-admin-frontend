@@ -1,0 +1,81 @@
+// Form and surface primitives shared by every screen, from the prototype (docs/reference/ona-admin.html).
+// Prefixed `ona-` because Bootstrap (kept) already owns .btn, .card and .badge.
+@layer app {
+  .ona-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid transparent; background: var(--text); color: var(--on-strong); font-weight: 700; font-size: 13px; line-height: 1.2; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .ona-btn.ghost { background: var(--surface); color: var(--text); border-color: var(--line-strong); }
+  .ona-btn.ghost:hover:not([disabled]) { background: var(--sunken); }
+  .ona-btn.danger { background: var(--danger); color: #fff; }
+  .ona-btn.sm { min-height: 32px; padding: 0 10px; font-size: 12px; }
+  .ona-btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .ona-link { background: none; border: 0; padding: 0; color: var(--accent-text); font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+  .ona-input { height: 38px; width: 100%; border-radius: 10px; border: 1px solid var(--field-border); background: var(--field); color: var(--text); padding: 0 12px; }
+  .ona-input.big { height: 48px; font-size: 16px; }
+  .ona-input.otp { height: 48px; letter-spacing: .5em; text-align: center; font-size: 24px; font-variant-numeric: tabular-nums; padding-left: .5em; }
+  .ona-input.mono { font-family: ui-monospace, Menlo, monospace; letter-spacing: .08em; }
+  .ona-input[disabled] { opacity: .6; cursor: not-allowed; }
+  .ona-field { display: grid; gap: 6px; }
+  .ona-field > label, .ona-field > .lab { font-weight: 700; font-size: 13px; }
+  .ona-field .hint { font-size: 12px; color: var(--muted); }
+  .ona-pw { position: relative; }
+  .ona-pw .ona-input { padding-right: 64px; }
+  .ona-pw .show { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--accent-text); font-weight: 700; font-size: 13px; padding: 8px; border-radius: 8px; cursor: pointer; }
+  .ona-rules { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+  .ona-rules li::before { content: "○"; display: inline-block; width: 16px; }
+  .ona-rules li.ok { color: var(--s-ok); }
+  .ona-rules li.ok::before { content: "✓"; }
+  .ona-err { color: var(--accent-text); font-weight: 700; font-size: 13px; margin: 0; }
+  .ona-err:empty { display: none; }
+  .ona-check { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+  .ona-check input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+  .ona-note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--s-warn-t); color: var(--text); font-size: 13px; }
+  .ona-note iconify { color: var(--s-warn); margin-top: 1px; }
+  .ona-note.blue { background: var(--s-blue-t); }
+  .ona-note.blue iconify { color: var(--s-blue); }
+
+  .ona-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; }
+  .ona-badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .ona-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .ona-badge.ok { background: var(--s-ok-t); color: var(--s-ok); }
+  .ona-badge.warn { background: var(--s-warn-t); color: var(--s-warn); }
+
+  .ona-codes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--sunken); border-radius: 12px; padding: 14px; }
+  .ona-codes code { font: 600 15px ui-monospace, Menlo, monospace; letter-spacing: .06em; text-align: center; color: var(--text); }
+  .ona-key { font: 600 14px/1.5 ui-monospace, Menlo, monospace; letter-spacing: .06em; word-break: break-all; background: var(--sunken); padding: 6px 8px; border-radius: 8px; color: var(--text); }
+  .ona-steps-mini { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-text); }
+}
+
+// PrimeNG's dialog, dressed as the prototype's .dialog. Its overlay lives on <body>, so this has to be global.
+@layer app {
+  .p-dialog-mask { background: var(--scrim) !important; }
+  .p-dialog.ona-dialog { background: var(--surface); color: var(--text); border: 0; border-radius: 18px; box-shadow: var(--shadow); max-height: 90vh; }
+  .ona-dialog .p-dialog-header { padding: 22px 24px 0; display: block; }
+  .ona-dialog .p-dialog-content { padding: 0; }
+  .ona-dialog-head { display: grid; gap: 6px; }
+  .ona-dialog-head h2 { font: 400 22px/1.2 var(--f-display); margin: 0; }
+  .ona-dialog-head p { margin: 0; }
+  .ona-dialog-body { padding: 16px 24px; display: grid; gap: 14px; }
+  .ona-dialog-body ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+  .ona-dialog .p-dialog-footer { padding: 14px 24px 20px; border-top: 1px solid var(--line); }
+  .ona-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+}
+
+// The pages inside the sign-in card.
+@layer app {
+  .ona-stack { display: grid; gap: 10px; }
+  .ona-lede { margin: 0; color: var(--muted); font-size: 15px; }
+  .ona-foot { margin: 0; font-size: 13px; color: var(--muted); }
+  .ona-mark { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; }
+  .ona-qrwrap { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .ona-qrwrap > div { display: grid; gap: 6px; min-width: 0; }
+  .ona-auth-h1 { font-size: 28px; }
+}
+
+@layer app { .ona-btn.big { min-height: 48px; font-size: 15px; } }
+
+// Routed pages land beside <router-outlet> inside the card, so each page's own element carries the card's spacing.
+@layer app {
+  .auth-card > router-outlet { display: none; }
+  .auth-card > :not(router-outlet) { display: grid; gap: 16px; }
+}

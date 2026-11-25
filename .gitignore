@@ -42,3 +42,11 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Package Lock
+package-lock.json
+*package-lock.json
+
+# SDK Files
+*/merged-openapi-swagger.json
+*/sdk

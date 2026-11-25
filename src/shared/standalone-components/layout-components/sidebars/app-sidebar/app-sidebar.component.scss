@@ -1,0 +1,54 @@
+:host { display: block; }
+
+.side { position: sticky; top: 0; height: 100vh; background: var(--side); color: var(--side-text); display: flex; flex-direction: column; padding: 18px 12px 14px; gap: 4px; }
+.brand { display: flex; padding: 4px 10px 18px; text-decoration: none; border-radius: 10px; }
+.menu { display: grid; gap: 2px; }
+.menu a { position: relative; display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; color: var(--side-text); text-decoration: none; font-weight: 600; }
+.menu a:hover { background: var(--side-hover); }
+.menu a.current { background: var(--side-current); box-shadow: inset 3px 0 0 var(--gold); }
+.grow { flex: 1; }
+
+.theme { display: flex; gap: 2px; background: var(--side-hover); border-radius: 10px; padding: 3px; }
+.theme button { flex: 1; border: 0; background: none; color: var(--side-muted); padding: 6px 4px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.theme button:hover { color: var(--side-text); }
+.theme button[aria-pressed="true"] { background: var(--side-current); color: var(--side-text); }
+
+.me { display: flex; align-items: center; gap: 10px; padding: 10px; border-top: 1px solid rgba(255, 255, 255, .08); margin-top: 8px; }
+.av { width: 32px; height: 32px; border-radius: 50%; background: var(--side-current); display: grid; place-items: center; font-weight: 700; font-size: 12px; flex: none; }
+.who { min-width: 0; }
+.who b { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who span { display: block; font-size: 12px; color: var(--side-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu .cnt { margin-left: auto; font-size: 11px; font-weight: 700; background: var(--s-blue); color: var(--on-strong); border-radius: 9px; padding: 1px 7px; }
+.mylink { margin: 0; padding: 0; border: 0; background: none; color: var(--side-muted); font-size: 12px; text-decoration: underline; cursor: pointer; }
+.mylink:hover { color: var(--side-text); }
+.sec { display: none; background: none; border: 0; color: var(--side-muted); padding: 6px; border-radius: 8px; cursor: pointer; }
+.sec:hover { background: var(--side-hover); color: var(--side-text); }
+.signout { margin-left: auto; background: none; border: 0; color: var(--side-muted); padding: 6px; border-radius: 8px; cursor: pointer; display: inline-flex; }
+.signout:hover { background: var(--side-hover); color: var(--side-text); }
+
+// Tablet: icons only (the labels stay for screen readers).
+@media (max-width: 1024px) {
+  .side { padding: 16px 10px; }
+  .brand { justify-content: center; padding: 4px 0 18px; }
+  .brand app-logo { --logo-text: none; }
+  .menu a { justify-content: center; padding: 11px; }
+  .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .theme, .who { display: none; }
+  .sec { display: inline-flex; }
+  .menu .cnt { position: absolute; margin: 0; transform: translate(14px, -12px); font-size: 10px; padding: 0 5px; }
+  .signout { margin-left: 0; }
+  .me { flex-direction: column; gap: 6px; justify-content: center; padding: 8px 0; }
+  .signout { margin: 0; }
+}
+
+// Phone: the sidebar becomes a row across the top, so there's still a way around.
+@media (max-width: 640px) {
+  .side { position: static; height: auto; flex-direction: row; align-items: center; gap: 4px; padding: 8px 12px; overflow-x: auto; }
+  .brand { padding: 0 8px 0 0; }
+  .brand, .menu, .me { flex: none; }
+  .menu { display: flex; }
+  .menu a { flex: none; padding: 9px; }
+  .grow { flex: 1; min-width: 0; }
+  .me { border: 0; margin: 0; padding: 0; flex-direction: row; }
+  .sec { display: inline-flex; }
+}

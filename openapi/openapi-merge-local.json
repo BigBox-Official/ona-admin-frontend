@@ -1,0 +1,8 @@
+{
+  "$schema": "../node_modules/openapi-merge-cli/dist/configuration.schema.json",
+  "inputs": [
+    { "inputURL": "http://localhost:3000/admin-api-docs/swagger/api-json" }
+  ],
+  "output": "merged-openapi-swagger.json"
+}
+

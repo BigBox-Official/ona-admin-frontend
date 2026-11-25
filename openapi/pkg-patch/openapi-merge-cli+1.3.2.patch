@@ -1,0 +1,12 @@
+diff --git a/node_modules/openapi-merge-cli/dist/configuration.schema.json b/node_modules/openapi-merge-cli/dist/configuration.schema.json
+index 0dfe2d8..3c6d808 100644
+--- a/node_modules/openapi-merge-cli/dist/configuration.schema.json
++++ b/node_modules/openapi-merge-cli/dist/configuration.schema.json
+@@ -162,6 +162,7 @@
+     },
+     "description": "The Configuration file for the OpenAPI Merge CLI Tool.",
+     "properties": {
++        "$schema" : { "type": "string" },
+         "inputs": {
+             "description": "The input items for the merge algorithm. You must provide at least one.",
+             "examples": [
