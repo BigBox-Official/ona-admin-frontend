@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, output } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { Constant } from '../../../utils/contants';
+import { Constant } from '../../../utils/constants/contants';
 
 /** A page number, or a gap ("…") between two runs of them. */
 type Step = number | 'gap';

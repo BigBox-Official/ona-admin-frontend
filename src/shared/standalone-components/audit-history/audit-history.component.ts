@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
 import { AdminService, AuditLogEntity, PaginationMeta } from '../../../sdk/ona-api';
 import { unwrapPage } from '../../../utils/api';
-import { Constant } from '../../../utils/contants';
+import { Constant } from '../../../utils/constants/contants';
 import { ApiError } from '../../../utils/types/models/api.model';
 import { finalize } from 'rxjs';
 import { AuditTableComponent } from '../audit-table/audit-table.component';

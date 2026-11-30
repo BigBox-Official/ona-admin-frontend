@@ -23,6 +23,8 @@ export class DialogComponent {
   readonly sub = input('');
   /** False for a dialog that must be answered (Escape does nothing). */
   readonly dismissable = input(true);
+  /** The dialog's width: 560px, or wider for the notice editor (it is capped to the window). */
+  readonly width = input('560px');
 
   /** What had focus when the dialog opened, so closing puts it back there. */
   private opener: HTMLElement | null = null;

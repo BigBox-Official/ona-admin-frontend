@@ -1,7 +1,7 @@
 <p-dialog [visible]="visible()" (visibleChange)="visible.set($event)" [modal]="true" [closable]="false"
           [draggable]="false" [resizable]="false" [closeOnEscape]="dismissable()" [dismissableMask]="false"
           [focusOnShow]="true" styleClass="ona-dialog" appendTo="body"
-          [style]="{ width: '560px', maxWidth: 'calc(100vw - 32px)' }">
+          [style]="{ width: width(), maxWidth: 'calc(100vw - 32px)' }">
   <ng-template #header let-labelId="ariaLabelledBy">
     <div class="ona-dialog-head">
       <h2 [id]="labelId">{{ title() }}</h2>

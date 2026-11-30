@@ -6,7 +6,7 @@ import { AdminService, AuditAction, AuditLogEntity, PaginationMeta } from '../..
 import { Picked } from '../../../shared/standalone-components/entity-picker/entity-picker.component';
 import { unwrapPage } from '../../../utils/api';
 import { AUDIT_ACTIONS, AUDIT_OPERATIONS } from '../../../utils/audit';
-import { Constant } from '../../../utils/contants';
+import { Constant } from '../../../utils/constants/contants';
 import { ApiError } from '../../../utils/types/models/api.model';
 
 const ACTIONS = Object.values(AuditAction) as AuditAction[];

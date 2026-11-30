@@ -5,7 +5,9 @@ import { SecureStorageService } from 'ngx-secure-storage';
 import { catchError, finalize, map, Observable, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import { AccountService, AdminSignInService, UserEntity } from '../../../sdk/ona-api';
 import { AdminStatsService } from '../admin/admin-stats.service';
-import { Store } from '../../../utils/stores';
+import { MaintenanceService } from '../maintenance/maintenance.service';
+import { UnreadMessagesService } from '../messages/unread-messages.service';
+import { Store } from '../../../utils/constants/stores';
 import { unwrap } from '../../../utils/api';
 import { ApiError } from '../../../utils/types/models/api.model';
 
@@ -26,6 +28,8 @@ export class AuthenticationService {
   private adminSignInApi = inject(AdminSignInService);
   private accountApi = inject(AccountService);
   private adminStats = inject(AdminStatsService);
+  private maintenance = inject(MaintenanceService);
+  private unreadMessages = inject(UnreadMessagesService);
 
   private readonly accessSignal = signal<string | null>(null);
   private readonly userSignal = signal<UserEntity | null>(null);
@@ -134,6 +138,8 @@ export class AuthenticationService {
     this.accessSignal.set(null);
     this.userSignal.set(null);
     this.adminStats.clear();
+    this.maintenance.clear();
+    this.unreadMessages.clear();
     this.storage.delete(Store.REFRESH_TOKEN);
   }
 

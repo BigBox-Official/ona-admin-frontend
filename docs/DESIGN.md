@@ -1,7 +1,7 @@
 # Ona Design System
 
 **Status:** Guest invitation v1 is locked. Couple dashboard (section 17) and invitation builder (section 19) decided; prototypes under review.
-**Last updated:** 25 November 2026
+**Last updated:** 27 November 2026
 **Reference builds:** `prototypes/ona-guest-invite.html` (guest), `prototypes/ona-app.html` (couple app, phone) and `prototypes/ona-web.html` (couple web app, desktop; built on the phone prototype's screens). `ona-host-dashboard.html` and `ona-builder.html` are kept as history only. Every value in this doc is taken from those files. If the two ever disagree, fix whichever one is wrong, and record the fix in the changelog at the bottom.
 
 > **How to use this doc.** Follow it for every new screen, and give it to AI tools as context. When you have to decide something it doesn't cover, decide, write it in here, and add a line to the changelog. Order of precedence: Niel's explicit decision, then this doc, then your own judgement.
@@ -1234,10 +1234,66 @@ Signed-out visitors to the web app see Ona's public website, not the phone app's
   - The same sign-in form also sits in the **Save your invitation** dialog in the wizard, where leaving the page would lose the person's place. One component, two places.
 - **Start on the web** opens the wizard's first step signed out. Sign-in is deferred as in the app (§19.7), and the draft is kept in this browser.
 
+### 19.23 System notices, maintenance mode and app versions (designed 27 Nov 2026)
+
+Ona admins can talk to everyone using the apps without a release: a **notice** at the top of the app, **maintenance mode** for planned downtime, and **app versions** that ask people to update or require it. Prototypes: `ona-admin.html` (Notices, App versions), `ona-app.html` (Notices and updates, beside the phone) and `ona-web.html` (Prototype → Notices and updates). API handoff: `ona-api/docs/DESIGN-SYNC.md` §21.
+
+**One check for all three.** The apps call `GET /v1/public/app-config?platform=ios|android|web&version=` on launch and whenever they come back to the front; the web app on load, every 5 minutes and when the tab comes back. The answer holds the update status, maintenance mode and the notices for that platform. **If the check fails, the app opens as normal**: a failed check never blocks anyone.
+
+**Guests never see any of this.** No notices, update prompts or maintenance screens on the guest invitation page. During maintenance mode the invitation still opens; only sending a reply is paused (below).
+
+#### Notices
+- **Type**, each with the status palette's colour and a glyph (never red):
+  - **Info** (needs-approval blue, info icon): everyday news and tips.
+  - **Good news** (attending green, sparkle): something new or better.
+  - **Heads-up** (awaiting amber, warning triangle): planned maintenance, delays, anything to plan around.
+  - **Important** (clay outline on `--accent-soft`, warning triangle): opens as a **sheet** (a dialog on the web) the first time it's seen on that device, with **Got it**; after that it follows its dismissing rule. If it can't be dismissed it stays as a banner. Use rarely. It never blocks the app: blocking is maintenance mode's job.
+- **Content:** a title (60 characters) and a message (200), plain text only. An optional **link** with its own text (30): a screen in the app (Guest book keepsake, Notification settings, Account, Help) or an `https://` address.
+- **Where:** iPhone app, Android app, Web app (at least one), and **Before sign-in too** (also on the website, the sign-in page and the app's welcome screen). Optionally **only app versions below** x.y.z (phone apps only).
+- **Dismissing**, one of three:
+  - **Can't be dismissed:** stays until it ends or is turned off.
+  - **Dismiss for good:** gone on that phone or browser once closed. Toast "Notice hidden · Undo".
+  - **Dismiss for a while:** comes back after a set number of hours or days, until it ends. Toast "Hidden for 3 days. It comes back after that. · Undo".
+- **When:** Show from (default now) and Stop showing at (optional; empty means until it's turned off), in Lagos time in the admin.
+- **Status** (worked out, not stored): **Live**, **Scheduled** (on, starts later), **Off** (saved, not showing; a new notice can be saved off), **Ended** (past its end time). **Turn off** keeps it for later; **Delete** removes it. Both are logged.
+- **Editing a live notice** shows the change at each app's next check. A notice people can dismiss offers **Show it again to people who dismissed it**: it bumps the notice's version, so dismissals of the old version no longer count.
+- **One notice at a time:** Important first, then Heads-up, Info, Good news; the newest wins a tie.
+- **Where it sits:**
+  - **Phone app:** at the top of the body on root screens only: Home and the other tabs, My guests, Welcome, signed in with no wedding, a past wedding. Never on pushed screens, sheets or the builder. Below a paused-wedding banner when there is one. On Welcome the invitation card shrinks to make room.
+  - **Web app:** at the top of the main column on the same screens. On the website, a strip above the nav, the width of the page content; on the sign-in page, above the form.
+- **Look:** a 14px-radius tinted box: glyph, the type as an uppercase eyebrow, the title in bold, the message, the link as a link button, and × (40px target) when it can be dismissed. It's a labelled region ("Notice from Ona: Heads-up"), not a live region, so re-rendering a screen doesn't re-announce it; a notice that arrives while the app is open is announced once through the polite toast region. It never takes focus.
+- **Dismissals are kept on the device** (MMKV in the app, `localStorage` on the web, wrapped in try/catch), keyed by notice id and version, with the time it may come back. Nothing is sent to the server, so signed-out visitors can dismiss too, and Ona can't count dismissals.
+
+#### Maintenance mode
+- **For planned work.** An admin turns it on from Notices (a card above the list) with a message (160 characters) and an optional "Back by about" (free text, "03:00 WAT"). Every admin page shows a bar while it's on, with **Turn it off**.
+- **The apps and the web app** show a full screen: the Ona mark, a wrench in a clay-tint circle, **We'll be back shortly**, the admin's message, a "Back by about 03:00 WAT" card, "Your invitations, guest list and replies are safe.", "This screen checks again by itself every 30 seconds." and **Try again**. When it ends, the app returns to where it was with the toast "Ona is back. Thanks for waiting." On the web it's a centred 560px column.
+- **The API** answers `503 MAINTENANCE` (with the message and time) to the apps and the web app. Ona Admin, payment webhooks and health checks keep working.
+- **Guests:** invitation pages still open. Sending a reply answers "Replies are paused for a few minutes. Try again shortly." (an RSVP-area message, not an error page).
+- **An unplanned outage** can't be announced from Ona Admin (it's down too). The apps treat a run of failed requests as "We couldn't load your details" (§19.2), which tries again by itself; the hosting's own maintenance page covers the web.
+
+#### App versions (phone apps)
+- **Two numbers per platform**, set in Ona Admin → App versions:
+  - **Latest** (e.g. 1.4.0): older versions see **Update available**, a sheet they can close: "Ona 1.4.0 is ready", What's new (or "Update for the latest fixes and improvements."), "You have 1.3.2.", **Not now** · **Update**. Not now asks again after 3 days, or straight away for a newer version.
+  - **Required** (e.g. 1.2.0): older versions get a full screen they can't leave: **Update Ona to keep going**, "This version of Ona no longer works. The update takes a minute, and everything you've made is safe.", What's new in a card when there is one, "You have 1.1.0 · 1.2.0 or later is needed", and **Update in the App Store** / **Update on Google Play**.
+- **What's new** is optional: up to 5 points of 80 characters, one per line. It shows on Update available, on the required screen, and once after updating ("What's new · New in Ona 1.4", **Got it**). Without it, the screens say it has the latest fixes and improvements.
+- **Guardrails in the admin:** versions are written x.y.z; Required can't be newer than Latest; a "What people see" summary updates as you type; **raising Required** needs a tick: "Yes, 1.4.0 is available to everyone in the App Store" (a release still rolling out leaves some people with nothing to install). Lowering Latest warns that it's only for undoing a mistake. Logged as `app_version.set`.
+- **Only for store releases.** Fixes sent over the air (EAS Update) reach every phone without this; the App versions page says so.
+- **Version compared:** the app's native version from the store (`expo-application`), never the over-the-air bundle. The apps also send `X-Ona-Platform` and `X-Ona-App-Version` on every request; below Required the API answers `426 UPDATE_REQUIRED` and the app shows the required screen, for apps that skipped the check.
+- **Help** shows "Ona 1.3.2 · Version 1.4.0 is out" with **Update**, or "You're up to date".
+
+#### The web app's new builds
+No store, but the same problem: a tab left open runs an old build after a deploy. Each build writes `version.json`; the web app checks it every 5 minutes and when the tab comes back. When it changed: a bar bottom-left of the main column, in the toast colours, "**A new version of Ona is ready.** Reload to get it. Anything you haven't saved stays until you do." with **Reload** and ×. It never reloads by itself, since a form could be half filled.
+
+#### Admin screens (§19.19)
+- **Notices** (sidebar, after Keepsakes): the maintenance card, status chips with counts (All · Live · Scheduled · Off · Ended), and a table: the notice (type badge, title, two lines of the message), where, dismissing, when, status, an **On** switch (turning off has Undo; an ended notice can't be turned on until its end time changes), **Edit** and **Delete** (confirm). **New notice** opens the editor: a wide dialog with the form on the left and a **live preview** on the right (Phone / Web), and **Save and turn on** / **Save, keep it off** (**Save changes** when editing). Three notes under the table explain the order, where dismissals live, and off versus delete.
+- **App versions** (sidebar, after Notices): an iPhone card and an Android card (Latest, Required, What's new, who changed it and when, **Change**), a Web app card explaining reloads, and "If the apps can't reach Ona to check, they open as normal".
+- **Audit operations:** `notice.created`, `notice.updated` (fields, and whether it was shown again), `notice.activated`, `notice.deactivated`, `notice.deleted`, `maintenance.on`, `maintenance.off`, `app_version.set` (platform, from, to).
+
 ## Changelog
 
 | Date | Change |
 |---|---|
+| 2026-11-27 | v1.16. System notices, maintenance mode and app versions (§19.23): four notice types with the status palette, three dismissing rules, schedule and on/off, one notice at a time on root screens (a strip on the website and sign-in), Important as a sheet once; maintenance mode with its full screen and paused guest replies; Latest and Required versions per platform with optional What's new, Update available, the required screen and the admin guardrails; the web app's reload bar after a deploy; admin Notices and App versions pages (`ona-admin.html` v8, `ona-app.html` v23, `ona-web.html`). |
 | 2026-11-25 | v1.15. Public website and the web sign-in page (§19.22a): Home, Contact, Terms and Privacy as the signed-out web app (prerendered, fixed light palette), the nav with Sign in and Start on the web, store buttons opening the Get the Ona app dialog, the contact form (needs an API endpoint), and `/sign-in` as its own half-and-half page with four illustrations picked at random; the sign-in form is shared with the wizard’s Save your invitation dialog. |
 | 2026-11-24 | v1.14. Couple web app designed (§19.22; `prototypes/ona-web.html`, replacing `ona-host-dashboard.html` and `ona-builder.html` as the desktop reference): sidebar shell, two-column Home, guest table with bulk actions and the party side panel, three-column builder with live preview, dialogs for sheets, and the web-only differences (no contacts, downloads, checkout redirect and return, notifications via the phone app). Also: the checkout copy names "the payment provider" where it isn't Paystack, since admins now choose the provider per currency (Paystack or Flutterwave, ona-api 23 Nov 2026). |
 | 2026-11-22 | v1.13.8. Admin portal: deleting an account no longer says signing in restores it (Restore is a choice, §19.21); keepsake purchase history shows Pending checkouts; build notes for `ona-admin` (CSR only, token storage, CSP, Lucide, self-hosted fonts) (§19.19). |

@@ -15,6 +15,9 @@ export const AUDIT_OPERATIONS: Record<string, string> = {
   'payment_currency.set': 'Payment provider chosen', 'payment_currency.removed': 'Payment provider back to default',
   'wedding.keepsake_granted': 'Keepsake design unlocked', 'wedding.keepsake_refund_requested': 'Keepsake refund requested', 'wedding.keepsake_refunded': 'Keepsake design locked again',
   'music.created': 'Track added', 'music.updated': 'Track changed', 'music.deleted': 'Track deleted',
+  'notice.created': 'Notice created', 'notice.updated': 'Notice changed', 'notice.activated': 'Notice turned on', 'notice.deactivated': 'Notice turned off', 'notice.deleted': 'Notice deleted',
+  'contact.status_changed': 'Message status changed', 'contact.deleted': 'Message deleted',
+  'maintenance.on': 'Maintenance mode on', 'maintenance.off': 'Maintenance mode off', 'app_version.set': 'App versions changed',
 };
 
 /** What happened, in words: "Account suspended", or "Export" for the actions that have no operation. */
@@ -65,6 +68,17 @@ function sentenceOf(entry: AuditLogEntity): string {
     case 'wedding.keepsake_refund_requested': return `${m['design']} · ${formatMoney(Number(m['amount']), String(m['currency']))} from ${providerName(m['provider'])}${m['partial'] ? ' · part of the payment' : ''}`;
     case 'wedding.keepsake_refunded': return `${m['design']} locked again`;
     case 'music.created': case 'music.deleted': return `${m['title']}`;
+    case 'notice.created': return `“${m['title']}”${m['active'] === undefined ? '' : m['active'] ? ' · turned on' : ' · saved, off'}`;
+    case 'notice.updated': return `“${m['title']}”: ${words(m['fields'])}${m['shownAgain'] ? ' · shown again to everyone' : ''}`;
+    case 'notice.activated': case 'notice.deactivated': case 'notice.deleted': return `“${m['title']}”`;
+    case 'contact.status_changed': return `${m['from']} → ${m['to']}`;
+    case 'contact.deleted': return `${m['topic']} message${m['status'] ? ` · was ${m['status']}` : ''}`;
+    case 'maintenance.on': return `“${m['message']}”`;
+    case 'maintenance.off': return 'Apps back to normal';
+    case 'app_version.set': {
+      const from = (m['from'] ?? {}) as Record<string, unknown>, to = (m['to'] ?? {}) as Record<string, unknown>;
+      return `${m['platform'] === 'ios' ? 'iPhone' : 'Android'}: latest ${from['latest'] ?? '—'} → ${to['latest']}, required ${from['required'] ?? '—'} → ${to['required']}`;
+    }
     case 'music.updated': return `Changed: ${words(m['fields'])}`;
     default: return '';
   }

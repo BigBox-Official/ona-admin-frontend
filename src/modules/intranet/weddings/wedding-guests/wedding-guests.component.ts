@@ -5,7 +5,7 @@ import { catchError, debounceTime, distinctUntilChanged, EMPTY, map, Subject, sw
 import { AdminGuestEntity, AdminGuestRecordEntity, AdminInvitationEntity, AdminService, PaginationMeta } from '../../../../sdk/ona-api';
 import { AuthenticationService } from '../../../../shared/services/authentication/authentication.service';
 import { unwrapPage } from '../../../../utils/api';
-import { Constant } from '../../../../utils/contants';
+import { Constant } from '../../../../utils/constants/contants';
 import { DIET_LABELS, eventName, formatPhone, initialsOf, SIDE_LABELS, SOURCE_LABELS } from '../../../../utils/format';
 import { relativeTime, shortDate } from '../../../../utils/relative-time';
 import { ApiError } from '../../../../utils/types/models/api.model';

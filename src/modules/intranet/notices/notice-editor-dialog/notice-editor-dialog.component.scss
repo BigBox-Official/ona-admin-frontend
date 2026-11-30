@@ -1,0 +1,53 @@
+.edit { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.form { display: grid; gap: 14px; min-width: 0; }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { padding: 0; margin-bottom: 8px; }
+.cap { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.opt { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--muted); }
+.hint { font-size: 12px; color: var(--muted); }
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kinds .ona-radio { padding: 10px 12px; }
+.kinds .ona-radio > span { gap: 6px; }
+.kinds .ona-badge { justify-self: start; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.checks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.checks label { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14px; min-height: 32px; }
+.below { max-width: 260px; margin-top: 6px; }
+.snooze { display: flex; gap: 8px; max-width: 220px; }
+.snooze .ona-input { height: 40px; font-size: 14px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.check input { margin-top: 3px; accent-color: var(--accent); }
+.check .hint { display: block; }
+textarea { min-height: 72px; }
+.log { margin: 0; font-size: 12px; }
+
+.pane { position: sticky; top: 0; display: grid; justify-items: center; gap: 10px; }
+.note { font-size: 12px; margin: 0; }
+
+/* The preview is the couple app's banner in the couple app's own colours, light only: the admin's dark theme never touches it. */
+.shot { display: grid; justify-items: center; width: 100%; }
+.npphone { width: 250px; border-radius: 28px; border: 6px solid #1F1B16; background: #F7F1E6; padding: 22px 12px 18px; display: grid; gap: 10px; box-shadow: var(--shadow); }
+.nphead { display: flex; justify-content: space-between; align-items: center; }
+.nphead span { height: 22px; width: 80px; border-radius: 12px; border: 1.5px solid #E3D7C3; }
+.nphead .av { width: 22px; border-radius: 50%; }
+.npweb { width: 300px; display: grid; grid-template-columns: 54px 1fr; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #F7F1E6; box-shadow: var(--shadow); }
+.npside { background: #FFFFFF; border-right: 1px solid #E3D7C3; padding: 10px 8px; display: grid; gap: 8px; align-content: start; }
+.npside i { height: 8px; border-radius: 4px; background: #EFE7D9; }
+.npmain { padding: 12px; display: grid; gap: 8px; }
+.npline { height: 10px; border-radius: 5px; background: #E3D7C3; }
+.npline.w60 { width: 60%; } .npline.w80 { width: 80%; } .npline.w40 { width: 40%; }
+.npv { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 10px 26px 10px 10px; border-radius: 10px; font: 12px/1.4 Manrope, system-ui, sans-serif; color: #1F1B16; border: 1.5px solid transparent; text-align: left; }
+.npv b { font-size: 12.5px; display: block; }
+.npv .npt { display: grid; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
+.npv u { color: #9A4421; font-weight: 700; text-decoration: none; margin-top: 3px; }
+.npv .npk { font-size: 9.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.npv .npi { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 800; color: #fff; }
+.npv .npx { position: absolute; top: 6px; right: 9px; color: #6E6358; font-size: 15px; }
+.nk-info { background: #E4E9F5; } .nk-info .npk { color: #2E4A8C; } .nk-info .npi { background: #2E4A8C; }
+.nk-good { background: #E3EFE2; } .nk-good .npk { color: #2F6B3F; } .nk-good .npi { background: #2F6B3F; }
+.nk-heads { background: #F7EBD0; } .nk-heads .npk { color: #8A5A00; } .nk-heads .npi { background: #8A5A00; }
+.nk-important { background: #FBF1EA; border-color: #B4532A; } .nk-important .npk { color: #9A4421; } .nk-important .npi { background: #9A4421; }
+
+@media (max-width: 860px) { .edit { grid-template-columns: 1fr; } .pane { position: static; } }
+@media (max-width: 560px) { .kinds, .two { grid-template-columns: 1fr; } }
+.foot-err { flex: 1 1 100%; text-align: right; }

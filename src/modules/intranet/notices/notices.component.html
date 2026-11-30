@@ -1,0 +1,102 @@
+<ona-page-head title="Notices" sub="Messages at the top of the couple app and the web app. Guests never see them.">
+  <button class="ona-btn" type="button" (click)="add()"><iconify name="lucide:plus" />New notice</button>
+</ona-page-head>
+
+@if (maintenance.state(); as m) {
+  @if (m.on) {
+    <div class="ona-card mcard on" role="status">
+      <div>
+        <span class="cap">Maintenance mode</span>
+        <b>On · turned on {{ ago(m.changedAt) }}@if (m.changedBy) { by {{ m.changedBy.name || 'an admin' }} }</b>
+        <p class="said">“{{ m.message }}”@if (m.until) { Back by about {{ m.until }}. }</p>
+      </div>
+      <button class="ona-btn" type="button" (click)="askMaintenanceOff()">Turn off</button>
+    </div>
+  } @else {
+    <div class="ona-card mcard">
+      <div>
+        <span class="cap">Maintenance mode</span>
+        <b>Off</b>
+        <p class="muted said">Turn it on for planned work: the apps and the web app show “We’ll be back shortly” and stop sending requests. For an unplanned outage this page can’t be reached, so the server’s own maintenance page takes over.</p>
+      </div>
+      <button class="ona-btn ghost" type="button" (click)="maintOnOpen.set(true)">Turn on…</button>
+    </div>
+  }
+} @else if (maintenance.error()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ maintenance.error() }} <button class="ona-link" type="button" (click)="maintenance.refresh()">Try again</button></span></div>
+}
+
+<div class="filters">
+  <div class="ona-chips" role="group" aria-label="Status">
+    @for (c of chips(); track c.key) {
+      <button class="ona-chip" type="button" [attr.aria-pressed]="filter() === c.key" (click)="filter.set(c.key)">
+        {{ c.label }} <span class="n num">{{ c.count }}</span>
+      </button>
+    }
+  </div>
+</div>
+
+@if (error()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ error() }} <button class="ona-link" type="button" (click)="load()">Try again</button></span></div>
+} @else {
+  <div class="ona-tablewrap" [attr.aria-busy]="loading()">
+    <table class="ona-table">
+      <thead><tr><th>Notice</th><th>Where</th><th>Dismissing</th><th>When</th><th>Status</th><th>On</th><th><span class="sr">Actions</span></th></tr></thead>
+      <tbody>
+        @for (n of shown(); track n.id) {
+          <tr>
+            <td class="notice">
+              <span class="ona-badge {{ kind(n.kind).tone }}">{{ kind(n.kind).label }}</span>
+              <b>{{ n.title }}</b>
+              <small class="muted clip">{{ n.body }}</small>
+            </td>
+            <td>{{ where(n) }}@if (n.belowVersion) { <small class="muted block">Versions below {{ n.belowVersion }}</small> }</td>
+            <td>{{ dismissing(n) }}</td>
+            <td class="num nowrap">
+              {{ n.status === 'scheduled' ? 'From ' : 'Since ' }}{{ when(n.startsAt) }}
+              <small class="muted block">@if (n.endsAt) { {{ n.status === 'ended' ? 'Ended ' : 'Until ' }}{{ when(n.endsAt) }} } @else { No end: until it’s turned off }</small>
+            </td>
+            <td><span class="ona-badge {{ statusOf(n).tone }}">{{ statusOf(n).label }}</span></td>
+            <td>
+              @if (cantTurnOn(n)) {
+                <span class="tip" pTooltip="Ended: change its end time to show it again" tooltipPosition="left" tabindex="0" [attr.aria-label]="n.title + ' can’t be turned on: it has ended. Change its end time to show it again.'">
+                  <button class="ona-switch" type="button" role="switch" aria-checked="false" disabled [attr.aria-label]="n.title + ' on'"></button>
+                </span>
+              } @else {
+                <button class="ona-switch" type="button" role="switch" [attr.aria-checked]="n.active" [attr.aria-label]="n.title + ' on'" (click)="toggle(n)"></button>
+              }
+            </td>
+            <td class="right">
+              <div class="row-actions">
+                <button class="ona-btn ghost sm" type="button" (click)="edit(n)">Edit</button>
+                <button class="ona-btn ghost sm danger-ghost" type="button" (click)="askDelete(n)">Delete</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7"><div class="ona-empty">@if (loading()) { <span class="muted" role="status">Loading notices…</span> } @else if (notices().length) { <span class="muted">No notices here.</span> } @else { <b>No notices yet</b><span class="muted">New notice writes the first one.</span> }</div></td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<ul class="muted rules">
+  <li>One notice shows at a time: Important first, then Heads-up, Info and Good news; the newest wins a tie.</li>
+  <li>Dismissals are kept on each phone or browser, so Ona can’t count them, and signed-out visitors can dismiss too.</li>
+  <li>Turning a notice off keeps it here for later. Deleting removes it for good. Both are logged.</li>
+</ul>
+
+<ona-notice-editor-dialog [(visible)]="editorOpen" [notice]="editing()" (saved)="saved($event)" />
+
+<ona-maintenance-dialog [(visible)]="maintOnOpen" />
+
+<ona-confirm-dialog [(visible)]="maintOffOpen" title="Turn off maintenance mode?" operation="maintenance.off" confirmLabel="Turn off"
+                    [busy]="busy()" [error]="actionError()" (confirmed)="turnMaintenanceOff()">
+  <p class="plain">The apps and the web app go back to normal at their next check, within 30 seconds. Guests can reply again.</p>
+</ona-confirm-dialog>
+
+<ona-confirm-dialog [(visible)]="deleteOpen" title="Delete this notice?" [sub]="deleting()?.title ?? ''" operation="notice.deleted"
+                    confirmLabel="Delete notice" [danger]="true" [busy]="busy()" [error]="actionError()"
+                    [effects]="['It disappears from every app and browser at their next check.', 'To keep it for later, turn it off instead.']"
+                    (confirmed)="confirmDelete()" />

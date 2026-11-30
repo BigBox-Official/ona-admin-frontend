@@ -9,7 +9,7 @@ import { unwrapPage } from '../../../utils/api';
 import { accountName, formatPhone, initialsOf, PROVIDER_LABELS, USER_STATUS } from '../../../utils/format';
 import { relativeTime, shortDate } from '../../../utils/relative-time';
 import { ApiError } from '../../../utils/types/models/api.model';
-import { Constant } from '../../../utils/contants';
+import { Constant } from '../../../utils/constants/contants';
 
 type Status = 'active' | 'suspended' | 'deleted' | 'purged';
 const STATUSES: Status[] = ['active', 'suspended', 'deleted', 'purged'];

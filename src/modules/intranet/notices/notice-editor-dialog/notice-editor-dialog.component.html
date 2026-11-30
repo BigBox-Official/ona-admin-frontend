@@ -1,0 +1,147 @@
+<ona-dialog [(visible)]="visible" [title]="editing() ? 'Edit notice' : 'New notice'" width="1000px" [dismissable]="!busy()"
+            [sub]="isLive() ? 'This notice is live. Changes show the next time each app checks, within a few minutes.' : ''">
+  <div class="edit">
+    <form class="form" [formGroup]="form" (ngSubmit)="save(editing() ? 'keep' : 'on')" novalidate>
+      <fieldset>
+        <legend class="cap">Type</legend>
+        <div class="kinds">
+          @for (k of kinds; track k.key) {
+            <label class="ona-radio">
+              <input type="radio" name="kind" formControlName="kind" [value]="k.key">
+              <span><span class="ona-badge {{ k.tone }}">{{ k.label }}</span><span class="hint">{{ k.hint }}</span></span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <div class="ona-field">
+        <label for="nf-title">Title</label>
+        <input class="ona-input" id="nf-title" formControlName="title" maxlength="60" autocomplete="off" aria-describedby="nf-title-c">
+        <span class="hint num" id="nf-title-c">{{ titleCount() }} of 60</span>
+      </div>
+      <div class="ona-field">
+        <label for="nf-body">Message</label>
+        <textarea class="ona-input" id="nf-body" formControlName="body" maxlength="200" aria-describedby="nf-body-c"></textarea>
+        <span class="hint num" id="nf-body-c">{{ bodyCount() }} of 200 · plain text, no formatting</span>
+      </div>
+
+      <fieldset>
+        <legend class="cap">Link <span class="opt">(optional)</span></legend>
+        <div class="two">
+          <div class="ona-field"><label for="nf-ll">Link text</label><input class="ona-input" id="nf-ll" formControlName="linkLabel" maxlength="30" placeholder="See the designs" autocomplete="off"></div>
+          <div class="ona-field">
+            <label for="nf-lt">Goes to</label>
+            <select class="ona-input" id="nf-lt" formControlName="linkTo">
+              @for (s of screens; track s.key) { <option [value]="s.key">{{ s.label }} (in the app)</option> }
+              <option value="url">A web address</option>
+            </select>
+          </div>
+        </div>
+        @if (urlShown()) {
+          <div class="ona-field">
+            <label for="nf-url">Web address</label>
+            <input class="ona-input" id="nf-url" type="url" inputmode="url" formControlName="url" placeholder="https://ona.app/…" autocomplete="off">
+            <span class="hint">Must start with https://</span>
+          </div>
+        }
+      </fieldset>
+
+      <fieldset>
+        <legend class="cap">Where it shows</legend>
+        <div class="checks">
+          <label><input type="checkbox" formControlName="ios"> iPhone app</label>
+          <label><input type="checkbox" formControlName="android"> Android app</label>
+          <label><input type="checkbox" formControlName="web"> Web app</label>
+          <label><input type="checkbox" formControlName="beforeSignIn"> Before sign-in too</label>
+        </div>
+        <span class="hint">Before sign-in too: also on the website, the sign-in page and the app’s welcome screen. Guest invitations never show notices.</span>
+        <div class="ona-field below">
+          <label for="nf-below">Only app versions below <span class="opt">(optional)</span></label>
+          <input class="ona-input num" id="nf-below" formControlName="below" placeholder="1.4.0" inputmode="decimal" autocomplete="off">
+          <span class="hint">Phone apps only. Empty: every version.</span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="cap">Dismissing</legend>
+        <div class="ona-radios">
+          <label class="ona-radio"><input type="radio" name="dismiss" formControlName="dismiss" value="never"><span><b>Can’t be dismissed</b><span class="hint">Stays until it ends or you turn it off.</span></span></label>
+          <label class="ona-radio"><input type="radio" name="dismiss" formControlName="dismiss" value="forever"><span><b>Dismiss for good</b><span class="hint">Gone on that phone or browser once closed.</span></span></label>
+          <label class="ona-radio">
+            <input type="radio" name="dismiss" formControlName="dismiss" value="snooze">
+            <span>
+              <b>Dismiss for a while</b><span class="hint">Comes back after a set time, until it ends.</span>
+              <span class="snooze">
+                <label class="sr" for="nf-sn">Comes back after</label>
+                <input class="ona-input num" id="nf-sn" type="number" min="1" max="2160" formControlName="snoozeN">
+                <label class="sr" for="nf-su">Unit</label>
+                <select class="ona-input" id="nf-su" formControlName="snoozeUnit"><option value="hours">hours</option><option value="days">days</option></select>
+              </span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="cap">When <span class="opt">(Lagos time)</span></legend>
+        <div class="two">
+          <div class="ona-field"><label for="nf-from">Show from</label><input class="ona-input" id="nf-from" type="datetime-local" formControlName="from"></div>
+          <div class="ona-field"><label for="nf-to">Stop showing at <span class="opt">(optional)</span></label><input class="ona-input" id="nf-to" type="datetime-local" formControlName="to"></div>
+        </div>
+        <span class="hint">Empty “Show from” means now. No end time: it shows until you turn it off.</span>
+      </fieldset>
+
+      @if (canShowAgain()) {
+        <label class="check">
+          <input type="checkbox" formControlName="showAgain">
+          <span><b>Show it again to people who dismissed it</b><span class="hint">For a change worth seeing twice. Otherwise people who closed it don’t see it again.</span></span>
+        </label>
+      }
+
+      <p class="muted log">Logged as <code>{{ editing() ? 'notice.updated' : 'notice.created' }}</code> with your name.</p>
+      <button type="submit" class="sr" tabindex="-1">Save</button>
+    </form>
+
+    <aside class="pane" aria-label="Preview">
+      <div class="ona-seg" role="group" aria-label="Preview on">
+        <button type="button" [attr.aria-pressed]="previewOn() === 'phone'" (click)="previewOn.set('phone')">Phone</button>
+        <button type="button" [attr.aria-pressed]="previewOn() === 'web'" (click)="previewOn.set('web')">Web</button>
+      </div>
+
+      <ng-template #banner>
+        <div class="npv nk-{{ preview().kind }}">
+          <span class="npi" aria-hidden="true">{{ preview().glyph }}</span>
+          <span class="npt"><span class="npk">{{ preview().eyebrow }}</span><b>{{ preview().title }}</b><span>{{ preview().body }}</span>@if (preview().link) { <u>{{ preview().link }}</u> }</span>
+          @if (preview().closable) { <span class="npx" aria-hidden="true">×</span> }
+        </div>
+      </ng-template>
+
+      <div class="shot" aria-hidden="true">
+        @if (previewOn() === 'web') {
+          <div class="npweb">
+            <div class="npside"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="npmain"><ng-container *ngTemplateOutlet="banner" /><div class="npline w60"></div><div class="npline"></div><div class="npline w80"></div></div>
+          </div>
+        } @else {
+          <div class="npphone">
+            <div class="nphead"><span></span><span class="av"></span></div>
+            <ng-container *ngTemplateOutlet="banner" />
+            <div class="npline w60"></div><div class="npline"></div><div class="npline w80"></div><div class="npline w40"></div>
+          </div>
+        }
+      </div>
+      <p class="muted note">{{ previewNote() }}</p>
+    </aside>
+  </div>
+
+  <div dialog-footer class="ona-dialog-actions">
+    <p class="ona-err foot-err" role="alert">{{ error() }}</p>
+    <button class="ona-btn ghost" type="button" [disabled]="busy()" (click)="visible.set(false)">Cancel</button>
+    @if (editing()) {
+      <button class="ona-btn" type="button" [disabled]="busy()" (click)="save('keep')">{{ busy() ? 'Working…' : 'Save changes' }}</button>
+    } @else {
+      <button class="ona-btn ghost" type="button" [disabled]="busy()" (click)="save('off')">Save, keep it off</button>
+      <button class="ona-btn" type="button" [disabled]="busy()" (click)="save('on')">{{ busy() ? 'Working…' : 'Save and turn on' }}</button>
+    }
+  </div>
+</ona-dialog>

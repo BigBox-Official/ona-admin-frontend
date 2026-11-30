@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { catchError, debounceTime, distinctUntilChanged, EMPTY, switchMap, tap } from 'rxjs';
 import { AdminService, AdminTransactionEntity, PaginationMeta, PurchaseProvider, PurchaseStatus } from '../../../../sdk/ona-api';
 import { unwrapPage } from '../../../../utils/api';
-import { Constant } from '../../../../utils/contants';
+import { Constant } from '../../../../utils/constants/contants';
 import { DESIGN_LABELS, formatMoney, PROVIDER_PAYMENT_LABELS } from '../../../../utils/format';
 import { shortDateTime } from '../../../../utils/relative-time';
 import { ApiError } from '../../../../utils/types/models/api.model';

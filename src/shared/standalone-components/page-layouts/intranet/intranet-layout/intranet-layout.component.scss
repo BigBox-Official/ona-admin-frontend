@@ -16,3 +16,7 @@
   .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .view { padding: 20px 16px 48px; }
 }
+
+.mbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 14px; margin: -8px 0 18px; border-radius: 12px; background: var(--s-warn-t); color: var(--text); font-size: 13px; }
+.mbar iconify { color: var(--s-warn); }
+.mbar a { margin-left: auto; color: var(--accent-text); font-weight: 700; }

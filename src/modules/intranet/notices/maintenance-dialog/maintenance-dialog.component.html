@@ -1,0 +1,16 @@
+<ona-confirm-dialog [(visible)]="visible" title="Turn on maintenance mode?" sub="For planned work. Turn it off as soon as you’re done."
+                    operation="maintenance.on" confirmLabel="Turn on maintenance mode" [danger]="true" [effects]="effects"
+                    [canConfirm]="ready()" [busy]="busy()" [error]="error()" (confirmed)="submit()">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="ona-field">
+      <label for="maint-message">Message</label>
+      <textarea class="ona-input" id="maint-message" formControlName="message" maxlength="160"></textarea>
+      <span class="hint num">{{ form.controls.message.value.length }} of 160</span>
+    </div>
+    <div class="ona-field until">
+      <label for="maint-until">Back by about <span class="muted opt">(optional)</span></label>
+      <input class="ona-input" id="maint-until" formControlName="until" maxlength="40" placeholder="03:00 WAT" autocomplete="off">
+    </div>
+    <button type="submit" class="sr" tabindex="-1">Turn on</button>
+  </form>
+</ona-confirm-dialog>

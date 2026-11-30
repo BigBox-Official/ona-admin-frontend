@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { catchError, EMPTY, switchMap, tap } from 'rxjs';
 import { AdminKeepsakeListItemEntity, AdminService, KeepsakeStatus, PaginationMeta } from '../../../../sdk/ona-api';
 import { unwrapPage } from '../../../../utils/api';
-import { Constant } from '../../../../utils/contants';
+import { Constant } from '../../../../utils/constants/contants';
 import { KEEPSAKE_STATUS } from '../../../../utils/format';
 import { shortDateTime } from '../../../../utils/relative-time';
 import { ApiError } from '../../../../utils/types/models/api.model';

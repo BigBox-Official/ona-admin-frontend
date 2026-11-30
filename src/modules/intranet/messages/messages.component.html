@@ -1,0 +1,133 @@
+<ona-page-head title="Messages" sub="What people send from the website’s Contact page. Reply from your mail client: the team email carries their address as Reply-To." />
+
+<div class="ona-filters filters">
+  <div class="ona-search">
+    <iconify name="lucide:search" />
+    <label class="sr" for="messages-search">Search messages</label>
+    <input class="ona-input" id="messages-search" type="search" [formControl]="searchBox" autocomplete="off" placeholder="Search name, email or message" />
+  </div>
+  <div class="ona-chips" role="group" aria-label="Status">
+    @for (c of chips(); track c.label) {
+      <button class="ona-chip" type="button" [attr.aria-pressed]="(statusFilter() ?? null) === c.key" (click)="setFilter({ status: c.key })">
+        {{ c.label }}@if (c.count) { <span class="n num">{{ c.count }}</span> }
+      </button>
+    }
+  </div>
+  <div class="ona-field topic">
+    <label class="sr" for="messages-topic">Topic</label>
+    <select class="ona-select" id="messages-topic" (change)="setFilter({ topic: topicSelect.value || null })" #topicSelect>
+      <option value="">All topics</option>
+      @for (t of topics; track t.key) { <option [value]="t.key" [selected]="topicFilter() === t.key">{{ t.label }}</option> }
+    </select>
+  </div>
+  @if (filtered()) { <button class="ona-link" type="button" (click)="clear()">Clear filters</button> }
+</div>
+
+@if (error()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ error() }}</span></div>
+} @else {
+  <div class="split">
+    <section class="list" aria-label="Messages" [attr.aria-busy]="loading()">
+      @if (rows().length) {
+        <ul class="ona-card inbox">
+          @for (m of rows(); track m.id) {
+            <li>
+              <button type="button" class="item" [class.on]="m.id === id()" [class.unread]="m.status === 'new'" [attr.aria-current]="m.id === id() ? 'true' : null" (click)="open(m)">
+                <span class="top">
+                  <b class="from">{{ m.name }}</b>
+                  <time class="muted num" [attr.datetime]="m.createdAt">{{ ago(m.createdAt) }}</time>
+                </span>
+                <span class="snip">{{ m.message }}</span>
+                <span class="tags">
+                  <span class="ona-badge {{ statusOf(m.status).tone }}">{{ statusOf(m.status).label }}</span>
+                  <span class="ona-pill">{{ topicOf(m.topic) }}</span>
+                  @if (!m.emailedAt) { <span class="ona-pill warn-pill">Not emailed</span> }
+                  @if (spam(m.recaptchaScore)) { <span class="ona-pill">Maybe spam</span> }
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+        <ona-pager [page]="pageNo()" [size]="limit()" [total]="pagination()?.total ?? 0" [shown]="rows().length" [loading]="loading()"
+                   (pageChange)="setPage($event)" (sizeChange)="setSize($event)" />
+      } @else {
+        <div class="ona-card muted empty" [attr.role]="loading() ? 'status' : null">
+          @if (loading()) { Loading messages… } @else if (filtered()) { Nothing matches these filters. } @else { No messages yet. What people send from the Contact page lands here. }
+        </div>
+      }
+    </section>
+
+    <section class="detail" aria-label="Message" [class.shown]="!!id()">
+      @if (current(); as m) {
+        <article class="ona-card read">
+          <header class="head">
+            <button type="button" class="ona-btn ghost sm back" (click)="closeDetail()"><iconify name="lucide:arrow-left" />All messages</button>
+            <div class="badges">
+              <span class="ona-badge {{ statusOf(m.status).tone }}">{{ statusOf(m.status).label }}</span>
+              <span class="ona-pill">{{ topicOf(m.topic) }}</span>
+            </div>
+            <h2 class="who">{{ m.name }}</h2>
+            <p class="muted when">Sent {{ when(m.createdAt) }} · {{ ago(m.createdAt) }}</p>
+          </header>
+
+          @if (!m.emailedAt) {
+            <div class="ona-note" role="status"><iconify name="lucide:mail-x" /><span><b>Not emailed.</b> The email to the team didn’t go out, so this page is the only place the message appears.</span></div>
+          }
+          @if (spam(m.recaptchaScore)) {
+            <div class="ona-note" role="status"><iconify name="lucide:shield-alert" /><span><b>This may be spam.</b> The robot check scored it {{ m.recaptchaScore }} out of 1, under {{ spamBelow }}.</span></div>
+          }
+
+          <dl class="facts">
+            <div>
+              <dt>Reply to</dt>
+              <dd>
+                <span class="val">{{ m.email }}</span>
+                <button type="button" class="ona-btn ghost sm" (click)="copy(m.email, 'Email')" [attr.aria-label]="'Copy ' + m.email"><iconify name="lucide:copy" />Copy</button>
+                <a class="ona-btn ghost sm" [href]="mailto(m.email)"><iconify name="lucide:mail" />Write</a>
+              </dd>
+            </div>
+            @if (m.weddingLink) {
+              <div>
+                <dt>Wedding link they gave</dt>
+                <dd>
+                  <span class="val mono">{{ m.weddingLink }}</span>
+                  <button type="button" class="ona-btn ghost sm" (click)="copy(m.weddingLink, 'Link')" aria-label="Copy the wedding link"><iconify name="lucide:copy" />Copy</button>
+                </dd>
+                <dd class="muted hint">Typed by them. It isn’t a link here, so nothing opens it.</dd>
+              </div>
+            }
+            @if (m.handledAt) {
+              <div>
+                <dt>{{ m.status === 'done' ? 'Done' : 'Read' }}</dt>
+                <dd>{{ m.handledByName || 'An admin' }} · {{ when(m.handledAt) }}</dd>
+              </div>
+            }
+          </dl>
+
+          <h3 class="cap">Message</h3>
+          <p class="text">{{ m.message }}</p>
+
+          <footer class="actions">
+            @for (mv of moves(m); track mv.to) {
+              <button type="button" class="ona-btn" [class.ghost]="!mv.primary" [disabled]="busy()" (click)="move(m, mv.to)">{{ mv.label }}</button>
+            }
+            <span class="grow"></span>
+            <button type="button" class="ona-btn ghost danger-ghost" [disabled]="busy()" (click)="askDelete()">Delete</button>
+          </footer>
+          <p class="muted logged">Status changes and deletes are logged with your name, never with the words. Looking at a message isn’t.</p>
+        </article>
+      } @else if (id() && detailError()) {
+        <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ detailError() }} <button class="ona-link" type="button" (click)="closeDetail()">Back to the list</button></span></div>
+      } @else if (id()) {
+        <div class="ona-card muted empty" role="status">Loading the message…</div>
+      } @else {
+        <div class="ona-card muted empty pick">Pick a message to read it.</div>
+      }
+    </section>
+  </div>
+}
+
+<ona-confirm-dialog [(visible)]="deleteOpen" title="Delete this message?" [sub]="current() ? current()!.name : ''" operation="contact.deleted"
+                    confirmLabel="Delete message" [danger]="true" [busy]="busy()" [error]="actionError()"
+                    [effects]="['It is removed for good, and there is no way to get it back.', 'If you only want it out of the way, mark it done instead.']"
+                    (confirmed)="confirmDelete()" />

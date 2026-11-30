@@ -226,3 +226,13 @@ In ona-api, add the portal's origin to `AllowedOrigins` in `src/utils/cors/allow
 ### Check
 From the deployed portal (or `curl -i -X OPTIONS https://<api>/api/v1/admin/stats -H "Origin: https://<portal address>" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: authorization"`), the response has `Access-Control-Allow-Origin: https://<portal address>` and allows `authorization`.
 
+
+## 6. Names for who changed notices, maintenance and app versions (28 Nov 2026)
+`AdminNoticeEntity`, `AdminMaintenanceEntity` and `AdminAppVersionEntity` carry `createdById` / `updatedById` / `changedById` only. The prototype says "turned on by Ife Adebayo" and "Changed 26 h ago · Ife Adebayo"; the portal can only say when. Please send a `changedBy` (or `updatedBy`) `{ id, name }` beside the id, the way the audit log's actor works, so the maintenance card and the version cards can say who.
+
+
+## 7. Contact messages (29 Nov 2026): done in ona-api, used in the portal
+`/admin/contact-messages` (list, one, PATCH status, DELETE). **Messages** screen built against it: inbox with status chips (New shows the unread count), topic, search, numbered pages; the open message in the address; Mark read, Mark done, Mark as new (with Undo) and Delete (confirm, `contact.deleted`). Text only, wedding link as copyable text, "Not emailed" and "Maybe spam" (score under 0.5) markers, unread badge on the sidebar. Nothing outstanding.
+
+## 6 (update). Names for who changed things: done
+ona-api sent `createdBy` / `updatedBy` (notices), `changedBy` (maintenance) and `updatedBy` (app versions), each `{ id, name }` or null. The maintenance card says "turned on 2 h ago by <name>" and the version cards "Changed 26 h ago · <name>"; a null name reads "an admin".

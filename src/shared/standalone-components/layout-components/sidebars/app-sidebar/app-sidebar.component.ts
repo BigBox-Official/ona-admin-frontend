@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AdminStatsService } from '../../../../services/admin/admin-stats.service';
 import { AuthenticationService } from '../../../../services/authentication/authentication.service';
+import { UnreadMessagesService } from '../../../../services/messages/unread-messages.service';
 import { ThemeChoice, ThemeService } from '../../../../services/theme/theme.service';
 import { DialogComponent } from '../../../dialog/dialog.component';
 import { SecurityDialogComponent } from '../../../security-dialog/security-dialog.component';
@@ -18,23 +19,30 @@ import { AppLogoComponent } from '../../../logos/app-logo/app-logo.component';
 export class AppSidebarComponent {
   private readonly auth = inject(AuthenticationService);
   private readonly adminStats = inject(AdminStatsService);
+  private readonly unreadMessages = inject(UnreadMessagesService);
   protected readonly theme = inject(ThemeService);
 
   protected readonly securityOpen = signal(false);
   protected readonly signOutOpen = signal(false);
 
-  /** The blue count on Accounts and Weddings: how many are suspended. */
+  /** The blue count on Accounts and Weddings (how many are suspended) and on Messages (how many are new). */
   protected readonly counts = computed<Record<string, number>>(() => ({
     '/accounts': this.adminStats.suspendedAccounts(),
     '/weddings': this.adminStats.suspendedWeddings(),
+    '/messages': this.unreadMessages.count(),
   }));
+
+  protected readonly countNoun: Partial<Record<string, string>> = { '/messages': 'new' };
 
   protected readonly items = [
     { label: 'Home', path: '/', icon: 'lucide:house', exact: true },
+    { label: 'Messages', path: '/messages', icon: 'lucide:mail', exact: false },
     { label: 'Accounts', path: '/accounts', icon: 'lucide:users', exact: false },
     { label: 'Weddings', path: '/weddings', icon: 'lucide:heart', exact: false },
     { label: 'Music library', path: '/music', icon: 'lucide:music', exact: false },
     { label: 'Keepsakes', path: '/keepsakes', icon: 'lucide:tag', exact: false },
+    { label: 'Notices', path: '/notices', icon: 'lucide:megaphone', exact: false },
+    { label: 'App versions', path: '/app-versions', icon: 'lucide:smartphone', exact: false },
     { label: 'Payments', path: '/payments', icon: 'lucide:credit-card', exact: false },
     { label: 'Audit log', path: '/audit-log', icon: 'lucide:scroll-text', exact: false },
   ];

@@ -8,7 +8,7 @@
         <iconify [name]="item.icon" />
         <span class="lbl">{{ item.label }}</span>
         @if (counts()[item.path]) {
-          <span class="cnt" [attr.aria-label]="counts()[item.path] + ' suspended'">{{ counts()[item.path] }}</span>
+          <span class="cnt" [attr.aria-label]="counts()[item.path] + ' ' + (countNoun[item.path] ?? 'suspended')">{{ counts()[item.path] }}</span>
         }
       </a>
     }

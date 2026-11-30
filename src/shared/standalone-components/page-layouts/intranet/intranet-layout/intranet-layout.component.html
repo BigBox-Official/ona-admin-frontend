@@ -3,6 +3,15 @@
   <ona-app-sidebar />
   <div class="main">
     <ona-app-header />
-    <main class="view" id="view" tabindex="-1"><router-outlet /></main>
+    <main class="view" id="view" tabindex="-1">
+      @if (maintenance.on()) {
+        <div class="mbar" role="status">
+          <iconify name="lucide:info" />
+          <span><b>Maintenance mode is on.</b> The apps and the web app show “We’ll be back shortly”.</span>
+          <a routerLink="/notices">Turn it off</a>
+        </div>
+      }
+      <router-outlet />
+    </main>
   </div>
 </div>

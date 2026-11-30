@@ -6,7 +6,7 @@ import { catchError, debounceTime, distinctUntilChanged, EMPTY, switchMap, tap }
 import { AdminService, AdminWeddingEntity, PaginationMeta } from '../../../sdk/ona-api';
 import { AdminStatsService } from '../../../shared/services/admin/admin-stats.service';
 import { unwrapPage } from '../../../utils/api';
-import { Constant } from '../../../utils/contants';
+import { Constant } from '../../../utils/constants/contants';
 import { WEDDING_STATUS } from '../../../utils/format';
 import { dayDate, dayDateShort, shortDate } from '../../../utils/relative-time';
 import { ApiError } from '../../../utils/types/models/api.model';

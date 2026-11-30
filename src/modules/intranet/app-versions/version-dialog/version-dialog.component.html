@@ -1,0 +1,46 @@
+<ona-confirm-dialog [(visible)]="visible" [title]="names().name + ' app versions'" sub="Read by the app on launch and when it’s brought back to the front."
+                    operation="app_version.set" confirmLabel="Save" [canConfirm]="canSave()" [busy]="busy()" [error]="error()" (confirmed)="submit()">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="two">
+      <div class="ona-field">
+        <label for="v-lat">Latest</label>
+        <input class="ona-input num" id="v-lat" formControlName="latest" inputmode="decimal" autocomplete="off">
+        <span class="hint">The newest version in {{ names().store }}.</span>
+      </div>
+      <div class="ona-field">
+        <label for="v-req">Required</label>
+        <input class="ona-input num" id="v-req" formControlName="required" inputmode="decimal" autocomplete="off">
+        <span class="hint">The oldest version that still works.</span>
+      </div>
+    </div>
+    <div class="ona-field">
+      <label for="v-notes">What’s new <span class="opt">(optional, one point per line, up to 5)</span></label>
+      <textarea class="ona-input" id="v-notes" formControlName="notes" maxlength="420" placeholder="Search your guest list by phone number"></textarea>
+      <span class="hint">Shown on Update available, on the blocking screen, and once after updating.</span>
+    </div>
+
+    <div class="sum" role="status">
+      @if (!validVersions()) {
+        <span class="muted">Write versions like 1.4.0.</span>
+      } @else if (requiredTooNew()) {
+        <span class="ona-err">Required can’t be newer than Latest.</span>
+      } @else {
+        <b>What people see</b>
+        <ul>
+          <li>{{ latest() }}: nothing.</li>
+          @if (gap()) { <li>{{ required() }} up to below {{ latest() }}: <b>Update available</b>, once every few days.</li> }
+          <li>Below {{ required() }}: <b>blocked</b> until they update.</li>
+        </ul>
+        @if (loweredLatest()) { <span class="ona-err">Latest is lower than before. Only do this to undo a mistake.</span> }
+      }
+    </div>
+
+    @if (raised()) {
+      <label class="check">
+        <input type="checkbox" formControlName="ok">
+        <span><b>Yes, {{ required() }} is available to everyone in {{ names().store }}</b><span class="hint">A release still rolling out leaves some people with nothing to install, stuck on the blocking screen.</span></span>
+      </label>
+    }
+    <button type="submit" class="sr" tabindex="-1">Save</button>
+  </form>
+</ona-confirm-dialog>

@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { inject, Injectable, signal } from '@angular/core';
 import { SecureStorageService } from 'ngx-secure-storage';
-import { Store } from '../../../utils/stores';
+import { Store } from '../../../utils/constants/stores';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
 

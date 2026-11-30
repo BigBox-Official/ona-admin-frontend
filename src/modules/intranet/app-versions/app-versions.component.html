@@ -1,0 +1,54 @@
+<ona-page-head title="App versions" sub="Which versions of the phone app still work, and when people are asked to update." />
+
+<div class="ona-note lead"><iconify name="lucide:info" /><span>Only for releases through the stores. Fixes sent over the air (EAS Update) reach every phone without this, so don’t raise Required for those.</span></div>
+
+@if (error()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ error() }} <button class="ona-link" type="button" (click)="load()">Try again</button></span></div>
+} @else if (loading()) {
+  <p class="muted" role="status">Loading app versions…</p>
+} @else {
+  <div class="grid">
+    @for (v of versions(); track v.platform) {
+      <section class="ona-card vcard" [attr.aria-labelledby]="'v-' + v.platform">
+        <div class="vhead">
+          <iconify name="lucide:smartphone" />
+          <h2 id="v-{{ v.platform }}">{{ stores[v.platform].name }}</h2>
+          <span class="muted when">@if (v.updatedAt) { Changed {{ ago(v.updatedAt) }}@if (v.updatedBy) { · {{ v.updatedBy.name || 'an admin' }} } } @else { Not set yet }</span>
+        </div>
+        <div class="rows">
+          <div>
+            <span class="cap">Latest</span>
+            <b class="vnum num">{{ v.latest ?? '—' }}</b>
+            <span class="muted">Older versions see <b>Update available</b>, which they can dismiss.</span>
+          </div>
+          <div>
+            <span class="cap">Required</span>
+            <b class="vnum num">{{ v.required ?? '—' }}</b>
+            <span class="muted">Anything older is blocked until it’s updated from {{ stores[v.platform].store }}.</span>
+          </div>
+        </div>
+        <div>
+          <span class="cap">What’s new{{ v.latest ? ' in ' + v.latest : '' }}</span>
+          @if (v.notes.length) {
+            <ul class="notes">@for (line of v.notes; track $index) { <li>{{ line }}</li> }</ul>
+          } @else {
+            <p class="muted none">None. The update screens say it has the latest fixes and improvements.</p>
+          }
+        </div>
+        <div><button class="ona-btn ghost" type="button" (click)="change(v)">Change</button></div>
+      </section>
+    }
+  </div>
+}
+
+<section class="ona-card web">
+  <iconify name="lucide:laptop" />
+  <div>
+    <b>Web app</b>
+    <p class="muted">Always the newest build after a deploy. Tabs left open on an older build are asked to reload (“A new version of Ona is ready · Reload”). Nothing to set here.</p>
+  </div>
+</section>
+
+<p class="muted foot">If the apps can’t reach Ona to check, they open as normal: a failed check never blocks anyone.</p>
+
+<ona-version-dialog [(visible)]="changeOpen" [version]="changing()" (saved)="saved($event)" />

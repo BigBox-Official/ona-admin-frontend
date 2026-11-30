@@ -1,0 +1,11 @@
+.form { display: grid; gap: 14px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.opt { font-weight: 500; color: var(--muted); }
+.hint { font-size: 12px; color: var(--muted); }
+textarea { min-height: 96px; }
+.sum { padding: 12px 14px; border-radius: 12px; background: var(--sunken); font-size: 13px; }
+.sum ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 3px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.check input { margin-top: 3px; accent-color: var(--accent); }
+.check .hint { display: block; }
+@media (max-width: 480px) { .two { grid-template-columns: 1fr; } }
