@@ -6,7 +6,7 @@ export const environment = {
   undergoing_deployment: false,
 
   /** The API's origin. Paths start /api/v1/admin (the generated SDK adds them). */
-  apiBaseURL: 'http://acdl6ylkpqjrdetgjvr78pna.92.5.86.228.sslip.io',
+  apiBaseURL: 'https://acdl6ylkpqjrdetgjvr78pna.92.5.86.228.sslip.io',
 
   /** Not a secret: it ships in the bundle. It only stops the stored values being plain text, and is not shared with any other product. */
   localStoreEncryptionKey: 'u7_nAtbu_VF1zFtTEr9u8ILAk3AWmKZVPzwNRDTD4ozdRIwug5-w4tleArdwTpBu',
