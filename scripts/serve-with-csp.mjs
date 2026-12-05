@@ -13,7 +13,7 @@ if (!root) { console.error('Usage: node scripts/serve-with-csp.mjs <build folder
 const headers = readFileSync(new URL('../deploy/_headers.production', import.meta.url), 'utf8');
 const csp = headers.split('\n').find((line) => line.trim().startsWith('Content-Security-Policy:')).trim()
   .slice('Content-Security-Policy:'.length).trim()
-  .replace('https://ona.app', api).replace('; upgrade-insecure-requests', '');
+  .replace('https://api.onarsvp.com', api).replace('; upgrade-insecure-requests', '');
 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain' };
 createServer((req, res) => {
