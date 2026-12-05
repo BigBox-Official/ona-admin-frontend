@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/openapi-merge-cli/dist/configuration.schema.json",
   "inputs": [
-    { "inputURL": "https://acdl6ylkpqjrdetgjvr78pna.92.5.86.228.sslip.io/admin-api-docs/swagger/api-json" }
+    { "inputURL": "https://ona-api-git-main-madebyraymond.vercel.app/admin-api-docs.json?x-vercel-protection-bypass=jvOO1WF0s7fU0OqFvq1A7d2QgSJlHbbr" }
   ],
   "output": "merged-openapi-swagger.json"
 }
