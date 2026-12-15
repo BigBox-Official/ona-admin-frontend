@@ -15,10 +15,10 @@ export function initialsOf(name: string | null | undefined): string {
 export function accountName(user: Pick<AdminUserEntity, 'name' | 'email' | 'phone' | 'status'>): string {
   if (user.name) return user.name;
   if (user.status === 'purged') return 'Purged account';
-  return user.email ?? formatPhone(user.phone) ?? 'No name yet';
+  return user.email ?? 'No name yet';
 }
 
-export const PROVIDER_LABELS: Record<string, string> = { apple: 'Apple', google: 'Google', phone: 'Phone' };
+export const PROVIDER_LABELS: Record<string, string> = { apple: 'Apple', google: 'Google', email: 'Email' };
 export const ROLE_LABELS: Record<string, string> = { owner: 'Owner', cohost: 'Co-host', planner: 'Planner', contributor: 'Contributor' };
 export const PLATFORM_LABELS: Record<string, string> = { ios: 'iOS', android: 'Android', web: 'Web' };
 

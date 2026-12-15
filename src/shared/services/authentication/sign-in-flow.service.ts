@@ -27,7 +27,7 @@ export class SignInFlowService {
   private readonly toastr = inject(ToastrService);
 
   /** What was typed in the first box (never the password). Used for the "doesn't contain your email" rule. */
-  readonly identifier = signal('');
+  readonly email = signal('');
   /** Shown once on the sign-in page: e.g. "Sign in again" after an expired challenge. */
   readonly notice = signal<string | null>(null);
   /** Set after too many wrong passwords or codes: when sign-in opens again, and the API's words about it. */

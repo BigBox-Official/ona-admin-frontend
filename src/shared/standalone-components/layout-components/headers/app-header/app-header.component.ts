@@ -49,7 +49,7 @@ export class AppHeaderComponent {
 
   protected readonly accounts = computed<Hit[]>(() => (this.results()?.accounts ?? []).map((user) => ({
     kind: 'account', id: user.id, path: ['/accounts', user.id],
-    title: user.name || 'No name yet', detail: user.email || user.phone || '', status: user.status,
+    title: user.name || 'No name yet', detail: user.email || '', status: user.status,
     badge: initials(user.name || user.email || ''),
   })));
 

@@ -13,7 +13,7 @@ import { ApiError } from '../../../utils/types/models/api.model';
 type Banner = 'expired' | 'signed-out' | null;
 
 /**
- * Sign in with email or phone and a password (DESIGN §19.19). The same page, with a note on top, after signing out or
+ * Sign in with email and a password (DESIGN §19.19). The same page, with a note on top, after signing out or
  * when the session ended. Wrong details, "too many attempts" and the later steps follow what the API says.
  */
 @Component({
@@ -34,7 +34,7 @@ export class SignInComponent implements OnInit {
   protected readonly notice = signal<string | null>(null);
 
   protected readonly form = new FormGroup({
-    identifier: new FormControl(this.signInFlow.identifier(), { nonNullable: true }),
+    email: new FormControl(this.signInFlow.email(), { nonNullable: true }),
     password: new FormControl('', { nonNullable: true }),
   });
 
@@ -51,10 +51,10 @@ export class SignInComponent implements OnInit {
     return `Try again in ${minutes} minutes`;
   });
 
-  private readonly identifierBox = viewChild<ElementRef<HTMLInputElement>>('identifierBox');
+  private readonly emailBox = viewChild<ElementRef<HTMLInputElement>>('emailBox');
 
   constructor() {
-    afterNextRender(() => { if (!this.locked()) this.identifierBox()?.nativeElement.focus(); });
+    afterNextRender(() => { if (!this.locked()) this.emailBox()?.nativeElement.focus(); });
   }
 
   ngOnInit() {
@@ -66,10 +66,10 @@ export class SignInComponent implements OnInit {
 
   protected submit() {
     if (this.busy() || this.locked()) return;
-    const { identifier, password } = this.form.getRawValue();
+    const { email, password } = this.form.getRawValue();
 
-    if (!identifier.trim() || !password) {
-      this.error.set(!identifier.trim() ? 'Enter your email or phone number.' : 'Enter your password.');
+    if (!email.trim() || !password) {
+      this.error.set(!email.trim() ? 'Enter your email.' : 'Enter your password.');
       return;
     }
 
@@ -77,10 +77,10 @@ export class SignInComponent implements OnInit {
     this.notice.set(null);
     this.busy.set(true);
 
-    this.signInFlow.identifier.set(identifier.trim());
+    this.signInFlow.email.set(email.trim());
 
     this.adminSignInApi.adminSignInControllerStartV1({
-      body: { identifier: identifier.trim(), password, deviceId: this.auth.deviceId, deviceName: deviceName() },
+      body: { email: email.trim(), password, deviceId: this.auth.deviceId, deviceName: deviceName() },
     }).pipe(unwrap<SignInChallengeEntity>(), finalize(() => this.busy.set(false))).subscribe({
       next: (challenge) => {
         this.form.controls.password.reset('');

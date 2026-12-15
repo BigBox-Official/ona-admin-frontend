@@ -3,7 +3,7 @@ import { formatMoney, PROVIDER_PAYMENT_LABELS } from './format';
 
 export const AUDIT_ACTIONS: Record<string, string> = {
   export: 'Export', parties_merged: 'Duplicates merged', retention_purge: 'Guests deleted (retention)',
-  account_export: 'Download everything', keepsake: 'Keepsake', keepsake_photo: 'Keepsake photo', admin: 'Admin',
+  account_export: 'Download everything', keepsake: 'Keepsake', keepsake_photo: 'Keepsake photo', member_reinvited: 'Member invited again', admin: 'Admin',
 };
 
 export const AUDIT_OPERATIONS: Record<string, string> = {
@@ -50,6 +50,7 @@ function sentenceOf(entry: AuditLogEntity): string {
     case 'parties_merged': return 'Merged two parties (the one that replied survives)';
     case 'retention_purge': return `${m['parties']} parties deleted · list emailed to ${plural(m['emailedTo'], 'host', 'hosts')}${m['overdueDays'] ? ` · ${m['overdueDays']} days late` : ''}`;
     case 'account_export': return plural(m['weddings'], 'wedding', 'weddings');
+    case 'member_reinvited': return 'Invited again: the old member was removed and a new one added';
     case 'keepsake': return `${plural(m['invitations'], 'event', 'events')} · ${words(m['include'])} · ${String(m['size'] ?? '').toUpperCase()}`;
     // One entry per look now carries `total` (how many parties it could reach); entries from before carry `parties` on the page.
     case 'wedding.guests_viewed': return `${m['total'] !== undefined ? plural(m['total'], 'party', 'parties') + ' in the list' : plural(m['parties'], 'party', 'parties') + ' on the page'}${m['searched'] ? ' · searched' : ''}${m['includeRemoved'] ? ' · with removed' : ''}`;

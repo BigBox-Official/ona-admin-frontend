@@ -28,7 +28,7 @@ export class ChoosePasswordComponent {
   });
 
   private readonly typed = toSignal(this.form.controls.password.valueChanges, { initialValue: '' });
-  protected readonly rules = computed(() => passwordRules(this.typed(), this.signInFlow.identifier()));
+  protected readonly rules = computed(() => passwordRules(this.typed(), this.signInFlow.email()));
 
   protected readonly busy = signal(false);
   protected readonly error = signal('');

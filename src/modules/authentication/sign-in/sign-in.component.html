@@ -15,8 +15,8 @@
 
 <form class="ona-stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
   <div class="ona-field">
-    <label for="sign-in-identifier">Email or phone number</label>
-    <input #identifierBox class="ona-input big" id="sign-in-identifier" type="text" formControlName="identifier"
+    <label for="sign-in-email">Email</label>
+    <input #emailBox class="ona-input big" id="sign-in-email" type="email" formControlName="email"
            inputmode="email" autocomplete="username" spellcheck="false" autocapitalize="off">
   </div>
   <ona-password-field fieldId="sign-in-password" label="Password" autocomplete="current-password" [big]="true"

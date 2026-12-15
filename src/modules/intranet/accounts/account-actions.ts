@@ -1,5 +1,5 @@
 import { AdminSessionEntity, AdminUserDetailEntity, DeletionPreviewWeddingEntity } from '../../../sdk/ona-api';
-import { formatPhone, ROLE_LABELS } from '../../../utils/format';
+import { ROLE_LABELS } from '../../../utils/format';
 
 export type AccountAction =
   | 'promote' | 'demote' | 'reset-password' | 'reset-two-step' | 'sign-out' | 'suspend' | 'unsuspend' | 'delete' | 'revoke';
@@ -26,16 +26,16 @@ export interface ActionConfig {
 export function actionConfig(
   action: AccountAction, user: AdminUserDetailEntity, extra: { session?: AdminSessionEntity | null; preview?: DeletionPreviewWeddingEntity[] | null },
 ): ActionConfig {
-  const name = user.name ?? user.email ?? formatPhone(user.phone) ?? 'this account';
-  const signIn = user.email ?? formatPhone(user.phone);
+  const name = user.name ?? user.email ?? 'this account';
+  const signIn = user.email;
   const devices = user.sessions.length;
 
   switch (action) {
     case 'promote':
       if (!signIn) {
         return {
-          title: 'Add an email or phone number first', effects: [], operation: null, confirmLabel: 'OK', noCancel: true,
-          note: `${name} needs an email or phone number on their account to sign in to Ona Admin.`,
+          title: 'Add an email first', effects: [], operation: null, confirmLabel: 'OK', noCancel: true,
+          note: `${name} needs an email on their account to sign in to Ona Admin.`,
         };
       }
       return {

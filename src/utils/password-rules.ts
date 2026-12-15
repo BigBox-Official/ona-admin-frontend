@@ -5,7 +5,7 @@ const COMMON_START = /^(password|ona|qwerty|123456|letmein|admin)/i;
 /**
  * The rules shown live as an admin types a new password. The API has the last word (`422 WEAK_PASSWORD`, which checks a
  * real list of common and leaked passwords and the account's own name): these only catch the obvious ones early.
- * `identifier` is what they signed in with (email or phone); `name` is known once the session has started.
+ * `identifier` is the email they signed in with; `name` is known once the session has started.
  */
 export function passwordRules(value: string, identifier = '', name = ''): PasswordRule[] {
   const lower = value.toLowerCase();

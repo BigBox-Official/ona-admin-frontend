@@ -5,7 +5,7 @@
     <dl class="ona-kv">
       <dt>Name</dt><dd>{{ name() }}</dd>
       <dt>Email</dt><dd>{{ u.email || '—' }}</dd>
-      <dt>Phone</dt><dd class="num">{{ phone(u.phone) || '—' }}</dd>
+      <dt>Phone (unverified)</dt><dd class="num">{{ phone(u.phone) || '—' }}</dd>
       <dt>Time zone</dt><dd>{{ u.timezone || '—' }}</dd>
       <dt>Joined</dt><dd>{{ date(u.createdAt) }}</dd>
       <dt>Last seen</dt><dd>{{ ago(u.lastSeenAt) }}</dd>
@@ -65,7 +65,7 @@
               @for (identity of u.identities; track identity.id) {
                 <tr>
                   <td class="first"><b>{{ providerLabel(identity.provider) }}</b></td>
-                  <td class="muted ona-code">{{ identity.provider === 'phone' ? (phone(identity.subject) || identity.subject) : identity.subject }}</td>
+                  <td class="muted ona-code">{{ identity.subject }}</td>
                   <td class="muted">Added {{ date(identity.createdAt) }}</td>
                 </tr>
               }
