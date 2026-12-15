@@ -5,7 +5,7 @@
     <iconify name="lucide:search" />
     <label class="sr" for="accounts-search">Search accounts</label>
     <input class="ona-input" id="accounts-search" type="search" [formControl]="searchBox" autocomplete="off"
-           placeholder="Name, email, phone (any format) or id">
+           placeholder="Name, email or id">
   </div>
   <div class="ona-seg" role="group" aria-label="Role">
     @for (r of roles; track r.label) {
@@ -59,7 +59,7 @@
               @if (loading()) {
                 <div class="ona-empty" role="status"><span class="muted">Loading accounts…</span></div>
               } @else {
-                <div class="ona-empty"><b>No accounts match</b><span class="muted">Search covers names, emails, phone numbers however they’re typed, and exact ids.</span></div>
+                <div class="ona-empty"><b>No accounts match</b><span class="muted">Search covers names, emails and exact ids.</span></div>
               }
             </td>
           </tr>

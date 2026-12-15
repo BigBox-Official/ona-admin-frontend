@@ -21,7 +21,7 @@ export class TempPasswordDialogComponent {
   readonly visible = model(false);
   /** Who it's for: "Kemi Oduya". */
   readonly name = input.required<string>();
-  /** What they sign in with: their email, or phone number. */
+  /** What they sign in with: their email. */
   readonly signInWith = input('');
   readonly password = input<string | null>(null);
 

@@ -79,7 +79,7 @@ export class SignInFlowService {
   complete(tokens: { access: string; refresh: string; user: UserEntity }, message?: string) {
     this.auth.startSession(tokens);
     this.reset();
-    this.toastr.showSuccess(message ?? `Signed in as ${tokens.user.name ?? tokens.user.email ?? tokens.user.phone ?? 'admin'}`);
+    this.toastr.showSuccess(message ?? `Signed in as ${tokens.user.name ?? tokens.user.email ?? 'admin'}`);
     this.router.navigateByUrl(this.auth.consumeReturnUrl());
   }
 

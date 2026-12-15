@@ -162,7 +162,7 @@ export class AccountDetailComponent {
 
     switch (action) {
       case 'promote':
-        if (!u.email && !u.phone) { this.dialogOpen.set(false); return; }
+        if (!u.email) { this.dialogOpen.set(false); return; }
         this.run(this.adminApi.adminUsersControllerChangeRoleV1({ id, body: { role: UserRole.ADMIN } }).pipe(unwrap<RoleChangedEntity>()), true, (result) => {
           if (result.temporaryPassword) this.showTemp(result.temporaryPassword);
           else this.toastr.showSuccess(`${name} is now an admin`);

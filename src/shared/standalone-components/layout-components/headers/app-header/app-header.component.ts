@@ -21,7 +21,7 @@ interface Hit { kind: 'account' | 'wedding'; id: string; path: string[]; title: 
 /**
  * The top bar: global search and the environment pill. One box runs the accounts and weddings searches together
  * (debounced, a few of each), results are grouped, arrow keys and Enter pick one, `/` focuses the box.
- * The API reads phone numbers however they're typed. Search terms aren't kept anywhere.
+ * Search terms aren't kept anywhere.
  */
 @Component({
   selector: 'ona-app-header',

@@ -18,7 +18,7 @@
     </div>
   }
   <ona-entity-picker kind="wedding" label="Wedding" placeholder="Any wedding: search by name" [value]="weddingPick()" (picked)="pick('weddingId', $event)" />
-  <ona-entity-picker kind="account" label="Done by" placeholder="Anyone: search by name, email or phone" [value]="actorPick()" (picked)="pick('actorUserId', $event)" />
+  <ona-entity-picker kind="account" label="Done by" placeholder="Anyone: search by name or email" [value]="actorPick()" (picked)="pick('actorUserId', $event)" />
   @if (filtered()) { <button class="ona-link clear" type="button" (click)="clear()">Clear filters</button> }
 </div>
 

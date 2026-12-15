@@ -52,7 +52,7 @@ export class SecurityDialogComponent {
   private readonly typedPassword = toSignal(this.newPassword.valueChanges, { initialValue: '' });
   protected readonly rules = computed(() => {
     const user = this.auth.user();
-    return passwordRules(this.typedPassword(), user?.email ?? user?.phone ?? '', user?.name ?? '');
+    return passwordRules(this.typedPassword(), user?.email ?? '', user?.name ?? '');
   });
 
   /** Held until the dialog closes: the new recovery codes, and the new phone's key. */
@@ -60,7 +60,7 @@ export class SecurityDialogComponent {
   protected readonly newPhone = signal<TotpSetupEntity | null>(null);
   protected readonly groupedKey = computed(() => this.newPhone()?.secret.match(/.{1,4}/g)?.join(' ') ?? '');
 
-  protected readonly username = computed(() => this.auth.user()?.email ?? this.auth.user()?.phone ?? '');
+  protected readonly username = computed(() => this.auth.user()?.email ?? '');
 
   protected readonly passwordChanged = computed(() => relativeTime(this.security()?.passwordChangedAt));
   protected readonly twoStepSince = computed(() => shortDate(this.security()?.totpEnabledAt));

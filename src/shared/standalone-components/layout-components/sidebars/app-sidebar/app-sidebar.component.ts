@@ -51,7 +51,7 @@ export class AppSidebarComponent {
 
   protected readonly name = computed(() => {
     const user = this.auth.user();
-    return user?.name || user?.email || user?.phone || 'Admin';
+    return user?.name || user?.email || 'Admin';
   });
 
   protected readonly initials = computed(() => {

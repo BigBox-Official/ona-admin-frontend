@@ -5,7 +5,7 @@
     <input #search id="global-search" type="search" autocomplete="off" role="combobox" aria-autocomplete="list"
            aria-controls="global-search-results" [attr.aria-expanded]="showPanel()"
            [attr.aria-activedescendant]="showPanel() && hits().length ? 'gs-hit-' + active() : null"
-           placeholder="Search accounts and weddings: name, email, phone, link name or id"
+           placeholder="Search accounts and weddings: name, email, link name or id"
            (input)="onInput(search.value)" (focus)="open.set(true)" (keydown)="onSearchKeydown($event)">
     <kbd aria-hidden="true">/</kbd>
 
@@ -38,7 +38,7 @@
           <div class="empty" role="status">
             @if (failure()) { {{ failure() }} }
             @else if (searching()) { Searching… }
-            @else { No accounts or weddings match “{{ term().trim() }}”. Phone numbers work in any format; ids must be exact. }
+            @else { No accounts or weddings match “{{ term().trim() }}”. Ids must be exact. }
           </div>
         }
       </div>

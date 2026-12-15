@@ -55,7 +55,7 @@ export class EntityPickerComponent {
   private search(text: string): Observable<Option[]> {
     if (this.kind() === 'account') {
       return this.adminApi.adminUsersControllerListV1({ search: text, limit: 6 }).pipe(unwrapPage<AdminUserEntity>(),
-        map((page) => page.items.map((u) => ({ id: u.id, label: accountName(u), detail: u.email ?? u.phone ?? '' }))));
+        map((page) => page.items.map((u) => ({ id: u.id, label: accountName(u), detail: u.email ?? '' }))));
     }
     return this.adminApi.adminWeddingsControllerListV1({ search: text, limit: 6 }).pipe(unwrapPage<AdminWeddingEntity>(),
       map((page) => page.items.map((w) => ({ id: w.id, label: `${w.nameA} & ${w.nameB}`, detail: `ona.app/${w.slug}` }))));
