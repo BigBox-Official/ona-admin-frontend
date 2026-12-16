@@ -14,6 +14,7 @@ const routes: Routes = [
       { path: 'music', loadChildren: () => import('./music-library/music-library.module').then((m) => m.MusicLibraryModule) },
       { path: 'keepsakes', loadChildren: () => import('./keepsakes/keepsakes.module').then((m) => m.KeepsakesModule) },
       { path: 'messages', loadChildren: () => import('./messages/messages.module').then((m) => m.MessagesModule) },
+      { path: 'bring-them-back', loadChildren: () => import('./bring-them-back/bring-them-back.module').then((m) => m.BringThemBackModule) },
       { path: 'notices', loadChildren: () => import('./notices/notices.module').then((m) => m.NoticesModule) },
       { path: 'app-versions', loadChildren: () => import('./app-versions/app-versions.module').then((m) => m.AppVersionsModule) },
       { path: 'payments', loadChildren: () => import('./payments/payments.module').then((m) => m.PaymentsModule) },

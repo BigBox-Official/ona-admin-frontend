@@ -1,0 +1,106 @@
+<ona-page-head title="Bring them back" sub="Emails to people who stopped part-way: no wedding, nothing published, no guests, or invitations not sent. Counts only." />
+
+@if (state(); as s) {
+  <div class="ona-card scard" [class.on]="s.running">
+    <div>
+      <span class="cap">Reminder emails</span>
+      <b>{{ s.running ? 'On' : s.on ? 'Not running' : 'Off' }}@if (s.changedAt) { · switched {{ s.on ? 'on' : 'off' }} {{ ago(s.changedAt) }}@if (s.changedBy) { by {{ s.changedBy.name || 'an admin' }} } }</b>
+      <p class="muted said">
+        @if (!s.allowedByServer) { Not allowed on this server, so nothing is sent. It has to be enabled in the server’s settings first. }
+        @else if (s.on) { Sent at 10:00 in each person’s time zone, at most one a week. }
+        @else { Nothing is being sent. }
+      </p>
+    </div>
+    @if (s.on) {
+      <button class="ona-btn ghost" type="button" (click)="ask(false)">Turn off…</button>
+    } @else if (s.allowedByServer) {
+      <button class="ona-btn" type="button" (click)="ask(true)">Turn on…</button>
+    } @else {
+      <span class="tip" pTooltip="Not allowed on this server" tooltipPosition="left" tabindex="0" aria-label="Turn on isn’t available: not allowed on this server">
+        <button class="ona-btn" type="button" disabled>Turn on…</button>
+      </span>
+    }
+  </div>
+} @else if (stateError()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ stateError() }} <button class="ona-link" type="button" (click)="retrySwitch()">Try again</button></span></div>
+}
+
+<div class="period">
+  <span class="muted" id="period-label">Emails sent or held back in the last</span>
+  <div class="ona-seg" role="group" aria-labelledby="period-label">
+    @for (d of periods; track d) {
+      <button type="button" [attr.aria-pressed]="lastDays() === d" (click)="show(d)">{{ d }} days</button>
+    }
+  </div>
+</div>
+
+@if (error()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ error() }} <button class="ona-link" type="button" (click)="retry()">Try again</button></span></div>
+} @else if (loading() && !funnel()) {
+  <div class="ona-card"><span class="muted" role="status">Loading figures…</span></div>
+} @else if (empty()) {
+  <div class="ona-card ona-empty">
+    <b>Nothing sent or held back in the last {{ lastDays() }} days</b>
+    @if (!running()) { <span class="muted">The emails are off.</span> }
+  </div>
+} @else {
+  <div [attr.aria-busy]="loading()">
+    <h2 id="stages-h">By stage</h2>
+    <div class="ona-tablewrap" tabindex="0" role="region" aria-labelledby="stages-h">
+      <table class="ona-table">
+        <thead>
+          <tr>
+            <th scope="col">Stage</th><th scope="col" class="right">People emailed</th><th scope="col" class="right">Emails</th>
+            <th scope="col">Came back within 7 days</th><th scope="col">Moved on: emailed</th><th scope="col">Moved on: held back</th><th scope="col" class="right">Stopped</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.key) {
+            <tr>
+              <th scope="row">{{ r.label }}<small class="muted">{{ r.who }}. Moved on: {{ r.movedOn }}.</small></th>
+              <td class="right num">{{ r.sent.people }}</td>
+              <td class="right num">{{ r.sent.emails }}</td>
+              <td class="num">{{ share(r.sent.cameBackWithin7Days, r.sent.people) }}</td>
+              <td class="num">{{ share(r.sent.movedOn, r.sent.people) }}</td>
+              <td class="num">{{ share(r.holdout.movedOn, r.holdout.people) }}</td>
+              <td class="right num">{{ r.sent.stopped }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="answers-h">Answers to the last email</h2>
+    <div class="ona-tablewrap" tabindex="0" role="region" aria-labelledby="answers-h">
+      <table class="ona-table">
+        <thead>
+          <tr><th scope="col">Stage</th>@for (a of answers; track a.key) { <th scope="col" class="right">{{ a.label }}</th> }</tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.key) {
+            <tr><th scope="row">{{ r.label }}</th>@for (count of r.counts; track $index) { <td class="right num">{{ count }}</td> }</tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}
+
+<!-- Takes the period from the figures, so it asks only once they've arrived (one request at a time). -->
+@if (funnel(); as f) {
+  <ona-nudge-comments [lastDays]="f.lastDays" />
+}
+
+<ul class="muted rules">
+  <li>10% of each stage is held back and gets nothing. If more of the emailed move on than the held back, the emails are helping. Small numbers swing widely.</li>
+  <li>“Moved on” and “Stopped” are as things stand now, so people emailed in the last few days have had little time to act.</li>
+  <li>Someone with two weddings counts once for each.</li>
+</ul>
+
+<ona-confirm-dialog [(visible)]="onOpen" title="Turn on reminder emails?" operation="nudges.on" confirmLabel="Turn on" [busy]="busy()" [error]="actionError()"
+                    [effects]="['**Real emails** start going to people from the next hourly run.', 'Each person carries on from their next step. Steps more than 14 days late are skipped.']"
+                    (confirmed)="setOn(true)" />
+
+<ona-confirm-dialog [(visible)]="offOpen" title="Turn off reminder emails?" operation="nudges.off" confirmLabel="Turn off" [busy]="busy()" [error]="actionError()"
+                    [effects]="['Nothing more is sent from the next hourly run.', 'Emails already sent stay sent, and their links keep working.']"
+                    (confirmed)="setOn(false)" />

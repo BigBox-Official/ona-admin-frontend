@@ -236,3 +236,39 @@ From the deployed portal (or `curl -i -X OPTIONS https://<api>/api/v1/admin/stat
 
 ## 6 (update). Names for who changed things: done
 ona-api sent `createdBy` / `updatedBy` (notices), `changedBy` (maintenance) and `updatedBy` (app versions), each `{ id, name }` or null. The maintenance card says "turned on 2 h ago by <name>" and the version cards "Changed 26 h ago · <name>"; a null name reads "an admin".
+
+
+## 8. Read the "What was it?" comments from the reminder emails (16 Dec 2026): done, used in the portal
+
+### Why
+The last "bring them back" email offers "Something was confusing", and the web page then asks "What was it?" (up to 500 characters). `NudgeLog.detail` stores it, but no admin route returns it: `/admin/nudges/funnel` has counts only. These comments are the part that says what to fix.
+
+### What to add
+`GET /api/v1/admin/nudges/comments?lastDays=90&stage=a&page=1&limit=25` (admin only), newest first, only rows with a non-empty `detail`:
+
+```jsonc
+{
+  "success": true,
+  "statusCode": 200,
+  "data": [
+    { "id": "…", "stage": "b", "detail": "I couldn't find where to add the second event.", "answeredAt": "2026-12-16T09:12:00Z" }
+  ],
+  "pagination": { "total": 1, "limit": 25, "page": 1, "pageCount": 1, "hasNextPage": false }
+}
+```
+
+- `lastDays`: 1 to 365, default 90, on `answeredAt`. `stage`: optional, `a` to `d`.
+- `page` and `limit` as in §1.
+- **No name, email, user id or wedding id.** The funnel is counts only, and reading a comment doesn't need to know who wrote it. Someone who wants a reply can reply to the email.
+- `detail` is free text from the public: return it as plain text, unchanged.
+- Declare the query parameters and the entity in the admin OpenAPI document.
+- No audit entry for reading (no guest data).
+
+### Check, please
+- A comment can name people. It should go when the account is deleted or purged, and when a wedding's data is purged. `NudgeLog.user` cascades on delete; please confirm the purge paths cover `detail`, and say if they don't.
+
+### What ona-admin does after this ships
+A "Comments on “Something was confusing”" list under the answers table on **Bring them back**: stage, date in Lagos time, the text as text (never as markup or a link), the numbered pager, and an empty state.
+
+### Tests
+Only rows with a `detail` are listed; the stage and period filters; no identifying field in the response; a non-admin gets 403.

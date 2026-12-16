@@ -1,0 +1,26 @@
+<h2 id="comments-h">Comments on “Something was confusing”</h2>
+
+@if (error()) {
+  <div class="ona-note" role="alert"><iconify name="lucide:triangle-alert" /><span>{{ error() }} <button class="ona-link" type="button" (click)="retry()">Try again</button></span></div>
+} @else {
+  <div class="ona-tablewrap" tabindex="0" role="region" aria-labelledby="comments-h" [attr.aria-busy]="loading()">
+    <table class="ona-table">
+      <thead><tr><th scope="col">When</th><th scope="col">Stage</th><th scope="col">What was it?</th></tr></thead>
+      <tbody>
+        @for (c of rows(); track c.id) {
+          <tr>
+            <td class="num nowrap">{{ when(c.answeredAt) }}</td>
+            <td class="nowrap">{{ stageLabel(c.stage) }}</td>
+            <td class="comment">{{ c.detail }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3"><div class="ona-empty">@if (loading()) { <span class="muted" role="status">Loading comments…</span> } @else { <span class="muted">No comments in the last {{ lastDays() }} days.</span> }</div></td></tr>
+        }
+      </tbody>
+    </table>
+    @if (pagination()?.total) {
+      <ona-pager [page]="page()" [size]="size()" [total]="pagination()?.total ?? 0" [shown]="rows().length" [loading]="loading()"
+                 (pageChange)="page.set($event)" (sizeChange)="resize($event)" />
+    }
+  </div>
+}

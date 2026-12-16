@@ -37,6 +37,7 @@ export class AppSidebarComponent {
   protected readonly items = [
     { label: 'Home', path: '/', icon: 'lucide:house', exact: true },
     { label: 'Messages', path: '/messages', icon: 'lucide:mail', exact: false },
+    { label: 'Bring them back', path: '/bring-them-back', icon: 'lucide:mail-plus', exact: false },
     { label: 'Accounts', path: '/accounts', icon: 'lucide:users', exact: false },
     { label: 'Weddings', path: '/weddings', icon: 'lucide:heart', exact: false },
     { label: 'Music library', path: '/music', icon: 'lucide:music', exact: false },

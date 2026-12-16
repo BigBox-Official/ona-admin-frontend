@@ -18,6 +18,7 @@ export const AUDIT_OPERATIONS: Record<string, string> = {
   'notice.created': 'Notice created', 'notice.updated': 'Notice changed', 'notice.activated': 'Notice turned on', 'notice.deactivated': 'Notice turned off', 'notice.deleted': 'Notice deleted',
   'contact.status_changed': 'Message status changed', 'contact.deleted': 'Message deleted',
   'maintenance.on': 'Maintenance mode on', 'maintenance.off': 'Maintenance mode off', 'app_version.set': 'App versions changed',
+  'nudges.on': 'Reminder emails turned on', 'nudges.off': 'Reminder emails turned off',
 };
 
 /** What happened, in words: "Account suspended", or "Export" for the actions that have no operation. */
@@ -76,6 +77,8 @@ function sentenceOf(entry: AuditLogEntity): string {
     case 'contact.deleted': return `${m['topic']} message${m['status'] ? ` · was ${m['status']}` : ''}`;
     case 'maintenance.on': return `“${m['message']}”`;
     case 'maintenance.off': return 'Apps back to normal';
+    case 'nudges.on': return '“Bring them back” emails can go out';
+    case 'nudges.off': return '“Bring them back” emails stopped';
     case 'app_version.set': {
       const from = (m['from'] ?? {}) as Record<string, unknown>, to = (m['to'] ?? {}) as Record<string, unknown>;
       return `${m['platform'] === 'ios' ? 'iPhone' : 'Android'}: latest ${from['latest'] ?? '—'} → ${to['latest']}, required ${from['required'] ?? '—'} → ${to['required']}`;
