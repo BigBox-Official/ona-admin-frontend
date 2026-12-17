@@ -12,7 +12,7 @@ import { ApiError } from '../../../utils/types/models/api.model';
 /**
  * "Bring them back": the switch for the emails to people who stopped part-way, and whether they work, per stage, against the
  * held-back 10% (ona-api DESIGN-SYNC §25). Counts only. The period lives in the address. The switch is read first, then the
- * figures, one request at a time.
+ * figures, one request at a time. When the server doesn't allow the emails the section is off: no figures are asked for.
  */
 @Component({
   selector: 'ona-bring-them-back',
@@ -33,6 +33,8 @@ export class BringThemBackComponent implements OnInit {
 
   protected readonly state = signal<NudgeSwitchEntity | null>(null);
   protected readonly stateError = signal('');
+  /** False only when the server says so (`NUDGES_ENABLED`), so a failed read never switches the section off. */
+  protected readonly allowed = computed(() => this.state()?.allowedByServer !== false);
   protected readonly funnel = signal<NudgeFunnelEntity | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
@@ -62,7 +64,7 @@ export class BringThemBackComponent implements OnInit {
   ngOnInit() {
     concat(
       defer(() => this.readSwitch()).pipe(ignoreElements()),
-      this.lastDays$.pipe(switchMap((lastDays) => this.readFunnel(lastDays))),
+      defer(() => (this.allowed() ? this.lastDays$.pipe(switchMap((lastDays) => this.readFunnel(lastDays))) : EMPTY)),
     ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 

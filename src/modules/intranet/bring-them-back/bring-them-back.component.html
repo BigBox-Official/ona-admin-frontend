@@ -1,24 +1,27 @@
 <ona-page-head title="Bring them back" sub="Emails to people who stopped part-way: no wedding, nothing published, no guests, or invitations not sent. Counts only." />
 
+@if (!allowed()) {
+  <div class="ona-card scard" role="status">
+    <div>
+      <span class="cap">Reminder emails</span>
+      <b>Not allowed on this server</b>
+      <p class="muted said">Nothing is sent and this section is off. The emails have to be enabled in the server’s settings first.</p>
+      @if (state()?.on) { <p class="said">The switch was left on, so emails start as soon as the server allows them.</p> }
+    </div>
+    @if (state()?.on) { <button class="ona-btn ghost" type="button" (click)="ask(false)">Turn off…</button> }
+  </div>
+} @else {
 @if (state(); as s) {
   <div class="ona-card scard" [class.on]="s.running">
     <div>
       <span class="cap">Reminder emails</span>
-      <b>{{ s.running ? 'On' : s.on ? 'Not running' : 'Off' }}@if (s.changedAt) { · switched {{ s.on ? 'on' : 'off' }} {{ ago(s.changedAt) }}@if (s.changedBy) { by {{ s.changedBy.name || 'an admin' }} } }</b>
-      <p class="muted said">
-        @if (!s.allowedByServer) { Not allowed on this server, so nothing is sent. It has to be enabled in the server’s settings first. }
-        @else if (s.on) { Sent at 10:00 in each person’s time zone, at most one a week. }
-        @else { Nothing is being sent. }
-      </p>
+      <b>{{ s.on ? 'On' : 'Off' }}@if (s.changedAt) { · switched {{ s.on ? 'on' : 'off' }} {{ ago(s.changedAt) }}@if (s.changedBy) { by {{ s.changedBy.name || 'an admin' }} } }</b>
+      <p class="muted said">@if (s.on) { Sent at 10:00 in each person’s time zone, at most one a week. } @else { Nothing is being sent. }</p>
     </div>
     @if (s.on) {
       <button class="ona-btn ghost" type="button" (click)="ask(false)">Turn off…</button>
-    } @else if (s.allowedByServer) {
-      <button class="ona-btn" type="button" (click)="ask(true)">Turn on…</button>
     } @else {
-      <span class="tip" pTooltip="Not allowed on this server" tooltipPosition="left" tabindex="0" aria-label="Turn on isn’t available: not allowed on this server">
-        <button class="ona-btn" type="button" disabled>Turn on…</button>
-      </span>
+      <button class="ona-btn" type="button" (click)="ask(true)">Turn on…</button>
     }
   </div>
 } @else if (stateError()) {
@@ -96,6 +99,7 @@
   <li>“Moved on” and “Stopped” are as things stand now, so people emailed in the last few days have had little time to act.</li>
   <li>Someone with two weddings counts once for each.</li>
 </ul>
+}
 
 <ona-confirm-dialog [(visible)]="onOpen" title="Turn on reminder emails?" operation="nudges.on" confirmLabel="Turn on" [busy]="busy()" [error]="actionError()"
                     [effects]="['**Real emails** start going to people from the next hourly run.', 'Each person carries on from their next step. Steps more than 14 days late are skipped.']"
